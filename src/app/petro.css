@@ -293,13 +293,14 @@ a:hover { color: var(--c-a-hover); }
    benchmark values become available, the transfer is a pure token edit:
    overwrite the values here per breakpoint, components follow. */
 :root {
+  --ticker-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* header — desktop (≥941, base rules of the smart header) */
   --header-height: 63px;              /* main header row height (audit 1440) */
   --header-padding-inline: 30px;      /* .pt-head-row horizontal padding */
   --header-item-gap: 15px;            /* toggle→logo / nav inline gaps (logo→nav editorial 35px stays literal) */
-  --header-logo-width: 258.5px;       /* logo ink width (529:88 intrinsic ratio) */
-  --header-logo-height: 43px;         /* logo ink height */
-  --header-logo-pad-block: 10px;      /* logo content-box vertical padding inside the 63px row */
+  --header-logo-width: 211px;         /* matches Bloomberg desktop logo width (529:88 intrinsic ratio) */
+  --header-logo-height: 35px;         /* 211 / 6.011 = 35.1px logo ink height */
+  --header-logo-pad-block: 14px;      /* logo content-box vertical padding inside the 63px row */
   --header-menu-icon-width: 26px;     /* hamburger ink width */
   --header-menu-icon-height: 17px;    /* hamburger ink height (3×3px bars) */
   --header-search-icon-size: 15px;    /* search glyph font size */
@@ -350,17 +351,17 @@ a:hover { color: var(--c-a-hover); }
   --pt-desktop-header-nav-height: 50px;     /* B) dark navigation bar */
   --pt-desktop-header-total-height: 151px;  /* total header before ticker */
 
-  --pt-desktop-ticker-height: 65px;         /* price bar total (border-box) */
-  --pt-desktop-ticker-top-inset: 13px;      /* inset above cards */
-  --pt-desktop-ticker-bottom-inset: 13px;   /* inset below cards */
+  --pt-desktop-ticker-height: 55px;         /* Bloomberg desktop price bar total (54.8px) */
+  --pt-desktop-ticker-top-inset: 11px;      /* inset above cards */
+  --pt-desktop-ticker-bottom-inset: 12px;   /* inset below cards */
 
-  --pt-desktop-price-card-height: 39px;
-  --pt-desktop-price-card-gap: 16px;
-  --pt-desktop-price-card-radius: 12px;
-  --pt-desktop-price-card-width-standard: 252px;
-  --pt-desktop-price-card-width-compact: 224px;
-  --pt-desktop-price-card-padding-x: 14px;
-  --pt-desktop-price-card-padding-y: 8px;
+  --pt-desktop-price-card-height: 32px;     /* Bloomberg desktop pill height (31.5px) */
+  --pt-desktop-price-card-gap: 12px;
+  --pt-desktop-price-card-radius: 8px;
+  --pt-desktop-price-card-width-standard: auto;
+  --pt-desktop-price-card-width-compact: auto;
+  --pt-desktop-price-card-padding-x: 10px;
+  --pt-desktop-price-card-padding-y: 6px;
 }
 @media (min-width: 768px) {
   :root {
@@ -407,10 +408,10 @@ a:hover { color: var(--c-a-hover); }
     --market-card-radius: var(--pt-desktop-price-card-radius);         /* 12px */
     --market-card-padding-block: var(--pt-desktop-price-card-padding-y);  /* 8px */
     --market-card-padding-inline: var(--pt-desktop-price-card-padding-x); /* 14px */
-    --market-product-font-size: 12.5px;
-    --market-product-line-height: 16px;
-    --market-price-font-size: 11px;
-    --market-price-line-height: 13px;
+    --market-product-font-size: 14px;
+    --market-product-line-height: 18px;
+    --market-price-font-size: 14px;
+    --market-price-line-height: 16px;
     --market-icon-size: 17px;
   }
 }
@@ -1081,27 +1082,28 @@ a:hover { color: var(--c-a-hover); }
   margin-right: var(--market-card-gap);
 }
 .pt-ticker-card {
-  flex: 0 0 var(--market-card-width);
+  flex: 0 0 auto;
+  width: max-content;
   height: var(--market-card-height);
-  background: #131313;
+  background: #1c1c1c;
   border-radius: var(--market-card-radius);
   padding: var(--market-card-padding-block) var(--market-card-padding-inline);
   overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
 }
 .pt-ticker-card-top {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: flex-start;
   gap: 6px;
   min-width: 0;
 }
 .pt-ticker-name {
-  font-family: var(--ui-font);
+  font-family: var(--ticker-font);
   font-size: var(--market-product-font-size);
   line-height: var(--market-product-line-height);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: #fff;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  white-space: nowrap;
 }
 /* every icon is a circle — the dedicated card icons ship full-bleed circles,
    and the data-driven fallback icons are TradingView full-bleed SQUARES that
@@ -1115,20 +1117,43 @@ a:hover { color: var(--c-a-hover); }
   -webkit-user-drag: none;
 }
 .pt-ticker-row {
-  display: flex; align-items: baseline;
-  gap: 3px; /* reference: price → ▲ ink gap */
-  font-family: var(--ui-font);
+  display: inline-flex; align-items: center;
+  gap: 7px; /* Bloomberg reference: price -> arrow ink gap */
+  font-family: var(--ticker-font);
   font-size: var(--market-price-font-size);
   line-height: var(--market-price-line-height);
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: #f1f1f1;
+  color: #ffffff;
 }
-.pt-ticker-price { color: #f1f1f1; }
-.pt-ticker-change { color: #00c878; }
-.pt-ticker-change.down { color: #e0483e; }
-.pt-ticker-change.flat { color: #8a8a8a; }
+.pt-ticker-price { color: #ffffff; font-weight: 400; }
+.pt-ticker-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 500;
+  color: #4db250;
+}
+.pt-ticker-change.down { color: #f05143; }
+.pt-ticker-change.flat { color: #9a9a9a; }
+.pt-ticker-arrow {
+  display: block;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 10px;
+}
+.pt-ticker-drawer-name,
+.pt-ticker-drawer-quote,
+.pt-ticker-drawer-price,
+.pt-ticker-drawer-change {
+  font-family: var(--ticker-font);
+  font-variant-numeric: tabular-nums;
+}
+.pt-ticker-drawer-price {
+  color: #ffffff;
+  font-weight: 400;
+}
 .pt-ticker-na { color: #8a8a8a; letter-spacing: 0.02em; }
 /* index.php .updated-price parity — a changed price flashes the 1s orange glow */
 .pt-ticker-price.is-updated { animation: pt-ticker-glow 1s ease-in-out; }
@@ -1146,10 +1171,9 @@ a:hover { color: var(--c-a-hover); }
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
   }
   .pt-ticker-card .pt-ticker-row { flex-shrink: 0; }
-  .pt-ticker-card.is-compact { flex-basis: var(--pt-desktop-price-card-width-compact); }
 }
 
 /* ----------------------------------------------------------- block heads --- */
@@ -2219,7 +2243,7 @@ a:hover { color: var(--c-a-hover); }
     --pt-mobile-header-padding-left: 15px;
     --pt-mobile-header-padding-right: 18px;
 
-    --pt-mobile-logo-height: 20px;
+    --pt-mobile-logo-height: 20.6px;
     --pt-mobile-logo-left: 45px;
     --pt-mobile-menu-logo-gap: 16px;
 
@@ -2240,9 +2264,9 @@ a:hover { color: var(--c-a-hover); }
     --pt-mobile-market-menu-width: 33px;
     --pt-mobile-market-menu-gap: 4px;
 
-    --pt-mobile-card-height: 49px;
-    --pt-mobile-card-width-compact: 133px;
-    --pt-mobile-card-width-standard: 141px;
+    --pt-mobile-card-height: 50px;
+    --pt-mobile-card-width-compact: auto;
+    --pt-mobile-card-width-standard: auto;
     --pt-mobile-card-gap: 11px;
     --pt-mobile-card-radius: 8px;
     --pt-mobile-card-padding-x: 8px;
@@ -2250,7 +2274,7 @@ a:hover { color: var(--c-a-hover); }
 
     --pt-mobile-product-font-size: 14px;
     --pt-mobile-price-font-size: 14px;
-    --pt-mobile-card-row-gap: 3px;
+    --pt-mobile-card-row-gap: 4px;
   }
 
   /* ------------------------------------------- §04 mobile header ------- */
@@ -2398,20 +2422,30 @@ a:hover { color: var(--c-a-hover); }
   }
   .pt-ticker-card.is-compact { min-width: var(--pt-mobile-card-width-compact); }
 
-  /* §10 card typography — 14px/17px both rows, 3px row gap (padding 6+6 +
-     17+3+17 = 49 exactly). Price white, existing green/red for changes. */
+  /* §10 Bloomberg mobile card geometry (49.5px height, 6/8/8/8 padding, 4px gap,
+     14px bold name, 14px regular white price, #4db250 / #f05143 triangle + %) */
+  .pt-ticker-card { padding-bottom: 8px; }
   .pt-ticker-name {
+    font-family: var(--ticker-font);
     font-size: var(--pt-mobile-product-font-size);
-    line-height: 17px;
-  }
-  .pt-ticker-row {
-    font-size: var(--pt-mobile-price-font-size);
-    line-height: 17px;
-    font-weight: 500;
+    line-height: 17.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     color: #ffffff;
   }
-  .pt-ticker-price { color: #ffffff; }
-  .pt-ticker-change { font-weight: 600; }
+  .pt-ticker-row {
+    font-family: var(--ticker-font);
+    font-size: var(--pt-mobile-price-font-size);
+    line-height: 14px;
+    font-weight: 400;
+    gap: 7px;
+    align-items: center;
+    color: #ffffff;
+  }
+  .pt-ticker-price { color: #ffffff; font-weight: 400; }
+  .pt-ticker-change { font-weight: 500; gap: 2px; color: #4db250; }
+  .pt-ticker-change.down { color: #f05143; }
+  .pt-ticker-change.flat { color: #9a9a9a; }
 }
 
 /* base — the English date line exists only for the ≤767 TV swap below;

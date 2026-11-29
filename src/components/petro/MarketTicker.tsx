@@ -57,14 +57,6 @@ import type { TickerItem, MarketQuote } from '@/lib/content';
  * follows in data order and stays reachable through the loop/scrub.
  */
 
-/* circular card icons (reference form); the data-driven item.icon remains
-   the fallback for any product without a dedicated card icon */
-const CARD_ICONS: Record<string, string> = {
-  methanol: '/assets/icons/ticker/card-methanol.svg',
-  polyethylene: '/assets/icons/ticker/card-polyethylene.svg',
-  urea: '/assets/icons/ticker/card-urea.svg',
-};
-
 const PRIORITY = ['methanol', 'polyethylene', 'urea'];
 
 /* two copies cover any mobile or desktop viewport (> 2560px) seamlessly while
@@ -431,19 +423,69 @@ function parseNum(v: string | null | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+function formatTickerPrice(raw: string | null | undefined): string | null {
+  if (raw == null) return null;
+  const trimmed = String(raw).trim();
+  const m = /^(-?)(\d+(?:,\d+)*)(\.\d+)?$/.exec(trimmed);
+  if (!m) return trimmed || null;
+  const intGrouped = m[2].replace(/,/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${m[1]}${intGrouped}${m[3] ?? ''}`;
+}
+
 function formatQuoteState(quote?: MarketQuote) {
-  const price = quote?.price ?? null;
-  const change = quote?.change ?? null;
-  const percent = quote?.percent ?? null;
-  const priceNum = parseNum(price);
-  const changeNum = parseNum(change);
+  const rawPrice = quote?.price ?? null;
+  const rawPercent = quote?.percent ?? null;
+  const priceNum = parseNum(rawPrice);
+  const changeNum = parseNum(quote?.change);
+  const percentNum = parseNum(rawPercent);
   const unavailable =
     quote === undefined /* still loading */ ||
     priceNum === null ||
-    changeNum === null;
+    (percentNum === null && changeNum === null);
+  const price = unavailable ? null : formatTickerPrice(rawPrice);
+  const dirVal =
+    Math.abs(percentNum ?? 0) < 0.0001 && (changeNum ?? 0) !== 0
+      ? changeNum!
+      : (percentNum ?? changeNum ?? 0);
   const direction: 'up' | 'down' | 'flat' =
-    unavailable || changeNum === 0 ? 'flat' : changeNum > 0 ? 'up' : 'down';
-  return { price, change, percent, unavailable, direction };
+    unavailable || dirVal === 0 ? 'flat' : dirVal > 0 ? 'up' : 'down';
+  const percent = unavailable
+    ? null
+    : percentNum !== null
+      ? `${Math.abs(percentNum).toFixed(2)}%`
+      : quote?.change?.trim().replace(/^[+-]/, '') ?? null;
+  return { price, percent, unavailable, direction };
+}
+
+function TickerArrow({ direction }: { direction: 'up' | 'down' | 'flat' }) {
+  if (direction === 'flat') {
+    return (
+      <svg
+        className="pt-ticker-arrow"
+        viewBox="0 0 24 20"
+        width={11}
+        height={10}
+        aria-hidden="true"
+      >
+        <rect x="4" y="8.5" width="16" height="3" rx="1.5" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      className="pt-ticker-arrow"
+      viewBox="0 0 24 20"
+      width={12}
+      height={10}
+      aria-hidden="true"
+    >
+      {direction === 'up' ? (
+        <polygon points="12,1.5 23,18.5 1,18.5" fill="currentColor" />
+      ) : (
+        <polygon points="1,1.5 23,1.5 12,18.5" fill="currentColor" />
+      )}
+    </svg>
+  );
 }
 
 /* index.php .updated-price parity — a changed price flashes the orange glow for 1s */
@@ -465,22 +507,12 @@ function usePriceFlash(price: string | null) {
 }
 
 function TickerDrawerRow({ item, quote }: { item: TickerItem; quote?: MarketQuote }) {
-  const { price, change, percent, unavailable, direction } = formatQuoteState(quote);
+  const { price, percent, unavailable, direction } = formatQuoteState(quote);
   const priceRef = usePriceFlash(price);
 
   return (
     <div className="pt-ticker-drawer-row" role="listitem" data-key={item.key}>
       <div className="pt-ticker-drawer-asset">
-        <img
-          className="pt-ticker-icon"
-          src={CARD_ICONS[item.key] ?? item.icon}
-          alt=""
-          width={18}
-          height={18}
-          loading="eager"
-          decoding="async"
-          draggable={false}
-        />
         <span className="pt-ticker-drawer-name">{item.name}</span>
       </div>
       <div className="pt-ticker-drawer-quote">
@@ -492,7 +524,8 @@ function TickerDrawerRow({ item, quote }: { item: TickerItem; quote?: MarketQuot
               {price}
             </span>
             <span className={`pt-ticker-change pt-ticker-drawer-change ${direction}`}>
-              {direction === 'up' ? '▲' : direction === 'down' ? '▼' : '•'} {change} ({percent})
+              <TickerArrow direction={direction} />
+              <span>{percent}</span>
             </span>
           </>
         )}
@@ -502,37 +535,16 @@ function TickerDrawerRow({ item, quote }: { item: TickerItem; quote?: MarketQuot
 }
 
 function TickerCard({ item, quote }: { item: TickerItem; quote?: MarketQuote }) {
-  const { price, change, percent, unavailable, direction } = formatQuoteState(quote);
+  const { price, percent, unavailable, direction } = formatQuoteState(quote);
   const priceRef = usePriceFlash(price);
-
-  /* master prompt — desktop width classes: short/medium product names get
-     the compact 224px card, standard/long names the standard 252px card.
-     The class only changes flex-basis at ≥1025 (CSS); mobile/tablet keep
-     their own measured widths. Name length is the stable content signal —
-     market values change per fetch, names do not. */
-  const compact = item.name.trim().length <= 9;
 
   return (
     <div
-      className={`pt-ticker-card${compact ? ' is-compact' : ''}`}
+      className="pt-ticker-card"
       data-key={item.key}
     >
       <div className="pt-ticker-card-top">
         <span className="pt-ticker-name">{item.name}</span>
-        <img
-          className="pt-ticker-icon"
-          src={CARD_ICONS[item.key] ?? item.icon}
-          alt=""
-          width={14}
-          height={14}
-          /* eager + async decode: `lazy` defers offscreen copies, and the
-             marquee brings cards in via transform — a lazily-held icon
-             popping/decoding at the strip edge reads as a stutter exactly
-             where cards cross. 45 same-URL refs hit cache; cost ≈ 0. */
-          loading="eager"
-          decoding="async"
-          draggable={false}
-        />
       </div>
       <div className="pt-ticker-row">
         {unavailable ? (
@@ -543,7 +555,8 @@ function TickerCard({ item, quote }: { item: TickerItem; quote?: MarketQuote }) 
           <>
             <span ref={priceRef} className="pt-ticker-price">{price}</span>
             <span className={`pt-ticker-change ${direction}`}>
-              {direction === 'up' ? '▲' : direction === 'down' ? '▼' : '•'} {change} ({percent})
+              <TickerArrow direction={direction} />
+              <span>{percent}</span>
             </span>
           </>
         )}
