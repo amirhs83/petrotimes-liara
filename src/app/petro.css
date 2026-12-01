@@ -140,7 +140,7 @@ h1, h2, h3, h4, h5, h6 {
   --c-contrast: #000000;
   --c-rgba: 0, 0, 0;
   --c-links: var(--c-contrast-900);
-  --c-headings: var(--c-contrast-900);
+  --c-headings: #2C3E50;
   --c-excerpts: var(--c-contrast-650);
   --c-post-meta: var(--c-contrast-450);
   --c-separator: var(--c-contrast-100);
@@ -1367,7 +1367,7 @@ a:hover { color: var(--c-a-hover); }
   font-size: 23px;
   line-height: 26px;
   font-weight: 700;
-  color: var(--c-contrast);
+  color: var(--c-headings);
   overflow-wrap: break-word;
 }
 .pt-featured-eyebrow + .pt-featured-title { margin-top: 4px; }
@@ -1549,7 +1549,7 @@ a:hover { color: var(--c-a-hover); }
     font-size: var(--tn-title-size);
     line-height: var(--tn-title-lh);
     font-weight: 700;
-    color: var(--c-contrast);
+    color: var(--c-headings);
     overflow-wrap: break-word;
   }
   .pt-tn-title a { color: inherit; }
@@ -2660,6 +2660,12 @@ a:hover { color: var(--c-a-hover); }
     text-align: right;
   }
   .pt-tn-title {
+    font-family: 'IRANSansX', var(--font-iransans), Tahoma, Arial, sans-serif !important;
+    font-size: 13.6px;
+    line-height: 1.75;
+    font-weight: 700;
+    min-height: 48px;
+    color: var(--c-headings);
     text-align: right;
   }
 }

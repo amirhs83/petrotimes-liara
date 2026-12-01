@@ -8,7 +8,7 @@ import {
   absolutizeMedia,
 } from "@/lib/content/queries";
 import { newsletterBlock } from "@/lib/content";
-import { Breadcrumbs, SidebarWidgets } from "@/components/petro/Inner";
+import { SidebarWidgets } from "@/components/petro/Inner";
 import { ViewCounter } from "@/components/petro/ViewCounter";
 import { PostMeta } from "@/components/petro/Primitives";
 import ShareRow from "@/components/petro/ShareRow";
@@ -201,13 +201,6 @@ export default async function NewsPage({ params }: Props) {
         <div className="pt-columns">
           <div className="pt-content-col">
             <article className="pt-article">
-              <Breadcrumbs
-                items={[
-                  { label: "خانه", href: "/" },
-                  { label: post.category.name, href: `/category/${post.category.slug}` },
-                  { label: post.title },
-                ]}
-              />
               {post.kicker ? <p className="pt-article-kicker">{post.kicker}</p> : null}
               <h1 className="pt-article-title">{post.title}</h1>
               <div className="pt-article-meta">
