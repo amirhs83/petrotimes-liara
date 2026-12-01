@@ -2645,6 +2645,25 @@ a:hover { color: var(--c-a-hover); }
   .pt-block-head-e2 .heading { font-size: 30px; line-height: 36px; }
 }
 
+/* Mobile-only adjustments (≤767):
+   1) Inset hero text stack (eyebrow, headline, lead) 2px from left/right;
+   2) Strengthen mobile hero headline weight slightly beyond static 700;
+   3) Remove text-align: justify on mobile hero headline and Top News titles. */
+@media (max-width: 767px) {
+  .pt-featured-body {
+    padding-inline: 2px;
+  }
+  .pt-featured-title {
+    font-weight: 900;
+    -webkit-text-stroke: 0.35px currentColor;
+    paint-order: stroke fill;
+    text-align: right;
+  }
+  .pt-tn-title {
+    text-align: right;
+  }
+}
+
 /* ------------------------------------------------------------- a11y/misc --- */
 .pt-visuallyhidden {
   position: absolute;
