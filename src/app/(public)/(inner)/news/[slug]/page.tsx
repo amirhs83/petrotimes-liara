@@ -10,7 +10,7 @@ import {
 import { newsletterBlock } from "@/lib/content";
 import { SidebarWidgets } from "@/components/petro/Inner";
 import { ViewCounter } from "@/components/petro/ViewCounter";
-import { PostMeta } from "@/components/petro/Primitives";
+import { PostMeta, PersianDate } from "@/components/petro/Primitives";
 import ShareRow from "@/components/petro/ShareRow";
 import { JsonLd } from "@/components/petro/JsonLd";
 import { ArticleVideoPlayer } from "@/components/petro/ArticleVideoPlayer";
@@ -20,7 +20,7 @@ import {
   TwitterMetaLabels,
 } from "@/components/petro/RawSeoMeta";
 import { parseVideoEmbed } from "@/lib/video-embed";
-import { faDigits, enDateLine } from "@/lib/post-format";
+import { faDigits, isnaDateFromDate } from "@/lib/post-format";
 import { absoluteUrl, relUrl, rssAlternates, siteAuthor, siteName } from "@/lib/site";
 import { articleGraph, articleBreadcrumbs } from "@/lib/seo/jsonld";
 import { countWords, readingMinutes } from "@/lib/seo/reading-time";
@@ -212,15 +212,14 @@ export default async function NewsPage({ params }: Props) {
                 {" "}
                 <ViewCounter slug={post.slug} initialViews={post.views} />
                 {" "}
-                {/* the English date pinned to the visual LEFT end of the row
-                    (Top News placement, client request) — margin-auto in CSS */}
+                {/* the Persian date pinned to the visual LEFT end of the row — margin-auto in CSS */}
                 <span className="meta-item date date-en">
                   <time
                     dateTime={published.toISOString()}
-                    className="pt-meta-date-en"
-                    dir="ltr"
+                    className="pt-meta-date-fa"
+                    dir="rtl"
                   >
-                    {enDateLine(published)}
+                    <PersianDate text={isnaDateFromDate(published)} />
                   </time>
                 </span>
               </div>

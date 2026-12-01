@@ -1,6 +1,6 @@
 import type { Article } from '@/lib/content';
-import { topNewsDateLine } from '@/lib/content/english-meta';
-import { Icon } from './Primitives';
+import { isnaDateLine } from '@/lib/post-format';
+import { Icon, PersianDate } from './Primitives';
 
 /**
  * ADVERTISE 1 — separate panel holding the three media tiles that used to
@@ -54,7 +54,7 @@ export function AdvertiseRow({ label, items }: { label: string; items: Article[]
     <div className="pt-advertise" data-testid="advertise-row">
       <div className="pt-advertise-inner">
         {items.map((a, i) => {
-          const enDate = topNewsDateLine(a.dateText);
+          const faDate = isnaDateLine(a.dateText) ?? a.dateText;
           return (
             <div className="pt-advertise-col" key={`${a.url}-${i}`}>
               {i === 0 ? (
@@ -81,11 +81,8 @@ export function AdvertiseRow({ label, items }: { label: string; items: Article[]
                     <div className="meta-below">
                       <span className="meta-item date">
                         <span className="date-link">
-                          <time
-                            className={`post-date${enDate ? ' pt-meta-date-en' : ''}`}
-                            dir={enDate ? 'ltr' : undefined}
-                          >
-                            {enDate ?? a.dateText}
+                          <time className="post-date">
+                            <PersianDate text={faDate} />
                           </time>
                         </span>
                       </span>

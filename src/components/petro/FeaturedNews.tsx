@@ -1,5 +1,6 @@
 import type { Article } from '@/lib/content';
-import { englishMeta } from '@/lib/content/english-meta';
+import { isnaDateLine } from '@/lib/post-format';
+import { PersianDate } from './Primitives';
 
 /**
  * FEATURED NEWS (خبر ویژه) — editorial block redesigned after the client's
@@ -23,13 +24,9 @@ import { englishMeta } from '@/lib/content/english-meta';
  * there is no layout shift and no unnecessary lazy loading.
  */
 export function FeaturedNews({ article }: { article: Article }) {
-  const meta = englishMeta(article.dateText, article.category);
+  const dateLine = isnaDateLine(article.dateText) ?? (article.dateText || null);
   const img = article.imageFull ?? article.image ?? null;
-  const metaItems = [
-    { key: 'cat', node: meta.category, href: article.categoryUrl },
-    { key: 'date', node: meta.date, href: null },
-    { key: 'time', node: meta.time, href: null },
-  ].filter((item) => item.node) as { key: string; node: string; href: string | null }[];
+  const hasMeta = Boolean(article.category || dateLine);
 
   return (
     <article className="pt-featured">
@@ -59,17 +56,22 @@ export function FeaturedNews({ article }: { article: Article }) {
             <a href={article.url}>{article.title}</a>
           </h2>
           {article.excerpt ? <p className="pt-featured-lead">{article.excerpt}</p> : null}
-          {metaItems.length > 0 ? (
-            <div className="pt-featured-meta" dir="ltr">
-              {metaItems.map((item) => (
-                <span className="pt-featured-meta-item" key={item.key}>
-                  {item.href ? (
-                    <a href={item.href}>{item.node}</a>
+          {hasMeta ? (
+            <div className="pt-featured-meta" dir="rtl">
+              {article.category ? (
+                <span className="pt-featured-meta-item">
+                  {article.categoryUrl ? (
+                    <a href={article.categoryUrl}>{article.category}</a>
                   ) : (
-                    item.node
+                    article.category
                   )}
                 </span>
-              ))}
+              ) : null}
+              {dateLine ? (
+                <span className="pt-featured-meta-item">
+                  <PersianDate text={dateLine} />
+                </span>
+              ) : null}
             </div>
           ) : null}
         </div>

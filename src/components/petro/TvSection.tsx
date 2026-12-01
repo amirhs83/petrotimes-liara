@@ -1,6 +1,6 @@
 import type { Article } from '@/lib/content';
-import { topNewsDateLine } from '@/lib/content/english-meta';
-import { CategoryChip, EnglishDateLine, Icon } from './Primitives';
+import { isnaDateLine } from '@/lib/post-format';
+import { CategoryChip, EnglishDateLine, Icon, PersianDate } from './Primitives';
 import { SmallPostCard } from './PostCards';
 import { VideoLoopPreview } from './VideoLoopPreview';
 
@@ -18,7 +18,7 @@ import { VideoLoopPreview } from './VideoLoopPreview';
  * thumbs (the old RTL mirror removed from .pt-play-icon .pt-icon).
  */
 export function TvSection({ player, playlist }: { player: Article; playlist: Article[] }) {
-  const playerDate = topNewsDateLine(player.dateText);
+  const playerDate = isnaDateLine(player.dateText) ?? player.dateText;
   return (
     <>
       <section className="pt-tv-block" data-testid="tv-section">
@@ -54,16 +54,13 @@ export function TvSection({ player, playlist }: { player: Article; playlist: Art
                   <div className="meta-below">
                     <span className="meta-item date">
                       <span className="date-link">
-                        <time
-                          className={`post-date${playerDate ? ' pt-meta-date-en' : ''}`}
-                          dir={playerDate ? 'ltr' : undefined}
-                        >
-                          {playerDate ?? player.dateText}
+                        <time className="post-date">
+                          <PersianDate text={playerDate} />
                         </time>
                       </span>
                     </span>
                   </div>
-                  {/* phones ≤767 only (CSS): Top News English date/time */}
+                  {/* phones ≤767 only (CSS): ISNA Persian date/time */}
                   <EnglishDateLine dateText={player.dateText} />
                 </div>
               </div>

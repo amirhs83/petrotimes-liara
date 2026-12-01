@@ -1,6 +1,6 @@
 import type { Article } from '@/lib/content';
-import { englishMeta } from '@/lib/content/english-meta';
-import { Icon } from './Primitives';
+import { isnaDateLine } from '@/lib/post-format';
+import { Icon, PersianDate } from './Primitives';
 
 /**
  * TOP NEWS — mobile-only (≤767) reconstruction of the client's reference
@@ -31,11 +31,6 @@ import { Icon } from './Primitives';
  * pt-duo arrangement — nothing outside mobile ≤767 is affected.
  */
 
-/** "9:04 AM" → "09:04 AM" — the reference raster zero-pads the hour. */
-function zeroPadHour(time: string): string {
-  return time.replace(/^(\d):/, '0$1:');
-}
-
 export function TopNewsMobile({ articles }: { articles: Article[] }) {
   return (
     <section className="pt-tn" aria-label="Top News">
@@ -47,10 +42,7 @@ export function TopNewsMobile({ articles }: { articles: Article[] }) {
       </div>
       <div className="pt-tn-list">
         {articles.map((a) => {
-          const meta = englishMeta(a.dateText, a.category);
-          const dateLine = [meta.date, meta.time ? zeroPadHour(meta.time) : '']
-            .filter(Boolean)
-            .join(' • ');
+          const dateLine = isnaDateLine(a.dateText) ?? (a.dateText || '');
           return (
             <article className="pt-tn-item" key={a.url}>
               <a
@@ -74,8 +66,8 @@ export function TopNewsMobile({ articles }: { articles: Article[] }) {
                   <a href={a.url}>{a.title}</a>
                 </h3>
                 {dateLine ? (
-                  <p className="pt-tn-date" dir="ltr">
-                    {dateLine}
+                  <p className="pt-tn-date" dir="rtl">
+                    <PersianDate text={dateLine} />
                   </p>
                 ) : null}
               </div>

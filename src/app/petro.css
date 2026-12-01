@@ -1277,6 +1277,28 @@ a:hover { color: var(--c-a-hover); }
   unicode-bidi: isolate;
   display: inline-block;
 }
+.pt-fa-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'IRANSansX', var(--font-iransans), Tahoma, Arial, sans-serif;
+  font-size: 11.2px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: #adb5bd;
+  direction: rtl;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.pt-fa-date .pt-date-clock {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  margin-inline-end: 1px;
+  color: currentColor;
+}
 
 .pt-post-title {
   color: var(--c-headings);
@@ -1381,27 +1403,30 @@ a:hover { color: var(--c-a-hover); }
   overflow-wrap: break-word;
 }
 .pt-featured-meta {
-  direction: ltr;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  direction: rtl;
   text-align: left;
   margin-top: 18px;
-  font-family: var(--ui-font);
-  font-size: 10.5px;
-  line-height: 14px;
+  font-family: 'IRANSansX', var(--font-iransans), Tahoma, Arial, sans-serif;
+  font-size: 11.2px;
+  line-height: 16px;
   font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--c-contrast-500);
+  letter-spacing: normal;
+  color: #adb5bd;
 }
 .pt-featured-meta a { color: inherit; }
 .pt-featured-meta a:hover { color: var(--c-contrast-700); }
-.pt-featured-meta-item { display: inline-block; }
+.pt-featured-meta-item { display: inline-flex; align-items: center; }
 .pt-featured-meta-item + .pt-featured-meta-item::before {
   content: '•';
   display: inline-block;
   margin: 0 8px;
   font-size: 9px;
   line-height: 1;
-  transform: translateY(-1px);
-  color: var(--c-contrast-500);
+  color: #adb5bd;
 }
 /* secondary cards keep their exact card design — reflowed under the featured */
 .pt-featured-secondary {
@@ -1555,16 +1580,14 @@ a:hover { color: var(--c-a-hover); }
   .pt-tn-title a { color: inherit; }
   .pt-tn-date {
     margin: 0;
-    direction: ltr;
-    unicode-bidi: isolate;
+    direction: rtl;
     text-align: left;
-    font-family: var(--ui-font);
-    font-size: var(--tn-date-size);
-    font-weight: 600;
-    line-height: 13px;
-    letter-spacing: 0.02em;
-    color: var(--tn-date-color);
-    /* raster: date ink bottom sits 28px/3 ≈ 9.3px above the image bottom */
+    font-family: 'IRANSansX', var(--font-iransans), Tahoma, Arial, sans-serif;
+    font-size: 11.2px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: normal;
+    color: #adb5bd;
     padding-bottom: 5.5px;
   }
   /* the mobile secondary grid is replaced by the Top News section */
@@ -2470,15 +2493,14 @@ a:hover { color: var(--c-a-hover); }
   .pt-tv-playlist .pt-en-date {
     display: block;
     margin: 0;
-    direction: ltr;
-    unicode-bidi: isolate;
+    direction: rtl;
     text-align: left;
-    font-family: var(--ui-font);
-    font-size: 9px;
-    font-weight: 600;
-    line-height: 13px;
-    letter-spacing: 0.02em;
-    color: #848c9b;
+    font-family: 'IRANSansX', var(--font-iransans), Tahoma, Arial, sans-serif;
+    font-size: 11.2px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: normal;
+    color: #adb5bd;
   }
   /* the Persian meta the English line replaces: a playlist card's meta row
      is date-only (hidden whole); the player keeps its category chip
@@ -2661,10 +2683,12 @@ a:hover { color: var(--c-a-hover); }
   }
   .pt-tn-title {
     font-family: 'IRANSansX', var(--font-iransans), Tahoma, Arial, sans-serif !important;
-    font-size: 13.6px;
+    font-size: 13px;
     line-height: 1.75;
-    font-weight: 700;
-    min-height: 48px;
+    font-weight: 500;
+    -webkit-text-stroke: 0.18px currentColor;
+    paint-order: stroke fill;
+    min-height: 46px;
     color: var(--c-headings);
     text-align: right;
   }

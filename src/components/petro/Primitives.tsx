@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { topNewsDateLine } from '@/lib/content/english-meta';
+import { isnaDateLine } from '@/lib/post-format';
 
 /** ts-icons glyph (SmartMag icon font, v3.2 codepoints) */
 export function Tsi({ code, className = '', label }: { code: string; className?: string; label?: string }) {
@@ -36,18 +36,60 @@ export function Icon({ name, className = '', label }: { name: IconName; classNam
   return <Tsi code={Icons[name]} className={className} label={label} />;
 }
 
+/** Minimal outline clock matching ISNA date stamps (12×12). */
+export function ClockIcon() {
+  return (
+    <svg
+      className="pt-date-clock"
+      viewBox="0 0 24 24"
+      width={12}
+      height={12}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15.5 14" />
+    </svg>
+  );
+}
+
 /**
- * English date/time line for TV-section cards ("AUG 19, 2026 • 06:53 PM")
- * — the Top News meta recipe (topNewsDateLine). The markup renders on every
- * breakpoint, but CSS keeps .pt-en-date display:none outside phones ≤767
- * inside the TV sections — desktop/tablet keep the Persian post-date.
+ * ISNA-style Persian timestamp ("۱۴۰۵-۰۹-۱۰ ۲۲:۱۶" + right-side clock icon).
+ * Splits date and time spans inside RTL inline-flex so time consistently
+ * appears on the left, date in the middle, and clock icon on the right.
+ */
+export function PersianDate({ text, className }: { text: string; className?: string }) {
+  const parts = text.trim().split(/\s+/);
+  const hasDateAndTime = parts.length === 2;
+  return (
+    <span className={className ? `pt-fa-date ${className}` : 'pt-fa-date'} dir="rtl">
+      <ClockIcon />
+      {hasDateAndTime ? (
+        <>
+          <span className="pt-fa-date-day" dir="ltr">{parts[0]}</span>
+          <span className="pt-fa-date-time" dir="ltr">{parts[1]}</span>
+        </>
+      ) : (
+        <span className="pt-fa-date-text">{text}</span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * Persian Jalali date/time line for TV-section cards (.pt-en-date slot on
+ * phones ≤767, keeping exact slot placement while matching ISNA timestamp).
  */
 export function EnglishDateLine({ dateText, className = '' }: { dateText: string; className?: string }) {
-  const line = topNewsDateLine(dateText);
+  const line = isnaDateLine(dateText) ?? (dateText || null);
   if (!line) return null;
   return (
-    <p className={`pt-en-date${className ? ` ${className}` : ''}`} dir="ltr">
-      {line}
+    <p className={`pt-en-date${className ? ` ${className}` : ''}`} dir="rtl">
+      <PersianDate text={line} />
     </p>
   );
 }
@@ -77,11 +119,7 @@ export function PostMeta({
   variant?: 'light' | 'dark';
   above?: boolean;
 }) {
-  /* the date slot carries the English Top News line everywhere
-     ("NOV 23, 2026 • 02:59 PM") in its ORIGINAL position — inline after the
-     category at the row start (right). Unparseable lines fall back to the
-     Persian text (client: "هرجایی که تاریخ فارسی بود به همین فرمت درش بیار"). */
-  const enLine = topNewsDateLine(dateText);
+  const faLine = isnaDateLine(dateText) ?? dateText;
   return (
     <div className={`pt-post-meta ${variant === 'dark' ? 'pt-meta-dark' : ''}`}>
       {above && category ? (
@@ -99,16 +137,11 @@ export function PostMeta({
             </a>
           </span>
         ) : null}
-        {/* live HTML carries a whitespace text node between the meta items —
-            it renders as a ~2.4px Barlow-11px space and offsets the date */}
         {' '}
         <span className="meta-item date">
           <span className="date-link">
-            <time
-              className={`post-date${enLine ? ' pt-meta-date-en' : ''}`}
-              dir={enLine ? 'ltr' : undefined}
-            >
-              {enLine ?? dateText}
+            <time className="post-date">
+              <PersianDate text={faLine} />
             </time>
           </span>
         </span>
