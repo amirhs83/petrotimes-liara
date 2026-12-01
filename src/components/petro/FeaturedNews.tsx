@@ -26,7 +26,6 @@ import { PersianDate } from './Primitives';
 export function FeaturedNews({ article }: { article: Article }) {
   const dateLine = isnaDateLine(article.dateText) ?? (article.dateText || null);
   const img = article.imageFull ?? article.image ?? null;
-  const hasMeta = Boolean(article.category || dateLine);
 
   return (
     <article className="pt-featured">
@@ -56,22 +55,11 @@ export function FeaturedNews({ article }: { article: Article }) {
             <a href={article.url}>{article.title}</a>
           </h2>
           {article.excerpt ? <p className="pt-featured-lead">{article.excerpt}</p> : null}
-          {hasMeta ? (
+          {dateLine ? (
             <div className="pt-featured-meta" dir="rtl">
-              {article.category ? (
-                <span className="pt-featured-meta-item">
-                  {article.categoryUrl ? (
-                    <a href={article.categoryUrl}>{article.category}</a>
-                  ) : (
-                    article.category
-                  )}
-                </span>
-              ) : null}
-              {dateLine ? (
-                <span className="pt-featured-meta-item">
-                  <PersianDate text={dateLine} />
-                </span>
-              ) : null}
+              <span className="pt-featured-meta-item">
+                <PersianDate text={dateLine} />
+              </span>
             </div>
           ) : null}
         </div>
