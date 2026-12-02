@@ -1454,6 +1454,8 @@ a:hover { color: var(--c-a-hover); }
   /* same 10px inset on small phones: container padding 15px − 5px margin */
   .pt-featured { margin-inline: -5px; }
   .pt-tn { margin-inline: -5px; }
+  .pt-tv-block,
+  .pt-tv-playlist { margin-inline: -5px; }
 }
 @media (min-width: 768px) {
   .pt-featured { margin-bottom: 28px; }
@@ -2691,6 +2693,41 @@ a:hover { color: var(--c-a-hover); }
     min-height: 46px;
     color: var(--c-headings);
     text-align: right;
+  }
+  /* Mobile TV video section: match hero #1 horizontal proportion (10px side
+     inset via -9.5px margin, 1.9:1 landscape frame) with unobstructed play icon */
+  .pt-tv-block,
+  .pt-tv-playlist {
+    margin-inline: -9.5px;
+  }
+  .pt-tv-block .pt-overlay-post .pt-media-ratio.pt-ratio-4-3 {
+    padding-bottom: 52.6316%;
+  }
+  .pt-tv-block .pt-overlay-post .pt-media-gradient {
+    background: linear-gradient(transparent 20%, rgba(0, 0, 0, 0.88) 100%);
+  }
+  .pt-tv-block .pt-overlay-post .pt-play-icon {
+    --size: 36px;
+    top: 30%;
+  }
+  .pt-tv-block .pt-overlay-post .pt-content {
+    margin: 0;
+    max-width: 100%;
+    padding: 10px 14px;
+  }
+  .pt-tv-block .pt-overlay-post .pt-cat-chip {
+    font-size: 10px;
+    line-height: 19px;
+    padding: 0 7px;
+  }
+  .pt-tv-block .pt-overlay-post .pt-post-title {
+    font-size: 15px;
+    line-height: 1.48;
+    margin: 5px 0 4px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 
