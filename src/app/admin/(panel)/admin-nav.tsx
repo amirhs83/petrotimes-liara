@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "./logout-button";
-import { LayoutDashboard, Newspaper, PlusCircle, FolderTree, LayoutGrid } from "lucide-react";
+import { LayoutDashboard, Newspaper, PlusCircle, FolderTree, LayoutGrid, Cable } from "lucide-react";
 
 const items = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard, exact: true },
@@ -11,6 +11,7 @@ const items = [
   { href: "/admin/posts/new", label: "پست جدید", icon: PlusCircle },
   { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: FolderTree },
   { href: "/admin/sections", label: "چیدمان صفحه اصلی", icon: LayoutGrid },
+  { href: "/admin/newsroom", label: "اتصال تحریریه", icon: Cable },
 ];
 
 export default function AdminNav() {
