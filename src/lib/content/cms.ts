@@ -16,7 +16,7 @@
  *  - Only PUBLISHED posts with publishedAt in the past are ever returned.
  *
  * Slot mapping (CMS section key → contract slots):
- *  hero      [1]  → heroMain, [2..5] → heroSecondary
+ *  hero      [1]  → heroMain, [2..8] → heroSecondary
  *  videos    [1]  → tvPlayer, [2..6] → tvPlaylist
  *  topnews   [1]  → topNewsLabel.article, [2..4] → topNewsItems
  *  magazine  [1..5] → magazine.articles
@@ -230,7 +230,7 @@ export async function buildHomepageData(): Promise<HomepageData> {
     ticker: snapshot.ticker,
     sections: {
       heroMain: hero[0] ?? snapshot.sections.heroMain,
-      heroSecondary: hero.slice(1, 5),
+      heroSecondary: hero.slice(1, 8),
       tvPlayer: videos[0] ?? snapshot.sections.tvPlayer,
       tvPlaylist: videos.slice(1, 6),
       magazine: { label: "magazine", articles: magazine.slice(0, 5) },

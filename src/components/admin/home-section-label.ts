@@ -3,7 +3,7 @@
 export function homeSectionLabel(key: string, fallback: string): string {
   switch (key) {
     case "hero":
-      return "سرخط خبرها (هیرو + ۴ کارت)";
+      return "سرخط خبرها (هیرو + ۷ کارت)";
     case "videos":
       return "پترو تایمز TV (پخش + پلی‌لیست)";
     case "magazine":

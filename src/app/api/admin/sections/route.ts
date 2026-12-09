@@ -54,5 +54,10 @@ export async function GET(req: Request) {
       a.key.localeCompare(b.key)
   );
 
-  return NextResponse.json({ ok: true, items: filtered });
+  const HERO_DISPLAY_CAPACITY = 8; // 1 hero + 7 Top News cards
+  const normalized = filtered.map((s) =>
+    s.key === "hero" ? { ...s, capacity: Math.max(s.capacity, HERO_DISPLAY_CAPACITY) } : s
+  );
+
+  return NextResponse.json({ ok: true, items: normalized });
 }

@@ -90,5 +90,10 @@ export async function PUT(req: Request, { params }: Ctx) {
 
   revalidatePublicSite();
 
-  return NextResponse.json({ ok: true, section: updated });
+  const sectionDto =
+    updated && updated.key === "hero"
+      ? { ...updated, capacity: Math.max(updated.capacity, 8) }
+      : updated;
+
+  return NextResponse.json({ ok: true, section: sectionDto });
 }

@@ -13,6 +13,7 @@ export function SmallPostCard({
   playlist = false,
   clamp = true,
   englishDate = false,
+  showDate = true,
 }: {
   article: Article;
   /** m = 17px (default), s = 15px (hero secondary) */
@@ -24,6 +25,8 @@ export function SmallPostCard({
    *  only via CSS) — TV playlist uses it to match the Top News meta; the
    *  meta slot itself always carries the English line (PostMeta) */
   englishDate?: boolean;
+  /** show date meta underneath the card title (omitted for TV playlist) */
+  showDate?: boolean;
 }) {
   return (
     <article className={`pt-small-post ${size === 's' ? 'pt-t-s' : ''} ${clamp ? 'pt-clamp' : ''}`}>
@@ -46,8 +49,10 @@ export function SmallPostCard({
         <h4 className="pt-post-title">
           <a href={article.url}>{article.title}</a>
         </h4>
-        <PostMeta category={null} categoryUrl={null} dateText={article.dateText} />
-        {englishDate ? <EnglishDateLine dateText={article.dateText} /> : null}
+        {showDate ? (
+          <PostMeta category={null} categoryUrl={null} dateText={article.dateText} />
+        ) : null}
+        {showDate && englishDate ? <EnglishDateLine dateText={article.dateText} /> : null}
       </div>
     </article>
   );
