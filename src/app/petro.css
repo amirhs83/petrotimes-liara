@@ -1445,9 +1445,9 @@ a:hover { color: var(--c-a-hover); }
      stays flush). Implementation: container padding 19.5px − 9.5px negative
      margin = 10px inset; used width = 100vw − 20px (381px at 401). Only the
      hero block is inset — secondary cards / TV / energy keep the 19.5px
-     container. No vertical CSS touched; image keeps its 1.9:1 aspect box,
-     object-fit and object-position. */
-  .pt-featured { margin-inline: -9.5px; }
+     container. Tightened lead→date and featured→TopNews spacing per client mobile pass. */
+  .pt-featured { margin-inline: -9.5px; margin-bottom: 14px; }
+  .pt-featured-meta { margin-top: 9px; }
   .pt-featured-secondary { grid-template-columns: 1fr; gap: 10px; }
 }
 @media (max-width: 350px) {
@@ -1502,7 +1502,7 @@ a:hover { color: var(--c-a-hover); }
     /* same 10px inset as the featured hero block: container padding
        19.5px − 9.5px negative margin; −5px on ≤350 (15px padding) */
     margin-inline: -9.5px;
-    margin-bottom: 26px;
+    margin-bottom: 16px;
   }
   .pt-tn-head {
     display: flex;
@@ -2160,7 +2160,7 @@ a:hover { color: var(--c-a-hover); }
      gap above 15 (sec4 bottom 848.3 → tv 863.3); content = 90% box with
      margin-inline-start auto (10% right inset) — the base rule already
      provides both via margin: 0 10% 0 0 and calc(12px+1.4%) padding */
-  .pt-tv-block { margin-top: 15px; padding-top: 40px; margin-inline: -19.5px; }
+  .pt-tv-block { margin-top: 0; padding-top: 12px; margin-inline: -19.5px; }
   /* live: head chip sits 40px below the block top (head 903.3 in block 863.3)
      — padding (not margin) so the two offsets don't collapse */
   .pt-tv-block .pt-block-head { margin-top: 0; }
