@@ -94,8 +94,8 @@ export default async function Home() {
                 <TvSection player={s.tvPlayer} playlist={s.tvPlaylist} />
               </div>
               <aside className="pt-sidebar-col">
-                <FeatureTitle items={s.featureTitle.items} />
                 <MagazineSlider label={s.magazine.label} articles={s.magazine.articles} />
+                <FeatureTitle items={s.featureTitle.items} />
               </aside>
             </div>
           </div>

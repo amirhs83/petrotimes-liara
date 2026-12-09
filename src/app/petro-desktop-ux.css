@@ -131,7 +131,7 @@
     align-self: start;
   }
   .pt-feature-widget {
-    margin-bottom: 24px;
+    margin-bottom: 0;
   }
   .pt-feature-heading {
     margin-bottom: 16px;
@@ -141,6 +141,7 @@
   }
   .pt-magazine {
     margin-top: 0;
+    margin-bottom: 24px;
     padding-bottom: 0;
   }
   .pt-magazine .pt-block-head-e2 {

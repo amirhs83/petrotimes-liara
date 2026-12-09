@@ -2204,7 +2204,8 @@ a:hover { color: var(--c-a-hover); }
   .pt-advertise-col { width: 100%; }
   .pt-advertise-col + .pt-advertise-col { margin-top: 25px; }
   .pt-advertise-card { margin-bottom: 0; padding-bottom: 0; }
-  .pt-advertise-card .pt-post-title { margin-bottom: 9px; }
+  .pt-advertise-card .pt-post-title { margin-bottom: 0; }
+  .pt-advertise-card .pt-post-meta { display: none; }
 
   /* ADVERTISE 1 tiles stack on phones; rhythm kept: energy→panel 62px (the
      baseline energy→advertise gap), panel→advertise keeps its own 62px */

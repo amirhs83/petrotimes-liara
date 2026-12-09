@@ -20,7 +20,7 @@ export function AdvertiseOne({ items }: { items: Article[] }) {
           {items.map((a, i) => (
             <article className="pt-grid-post pt-advertise-one-tile" key={`${a.url}-${i}`}>
               <div className="pt-media">
-                <a href={a.url} className="pt-image-link" title={a.title} aria-label={a.title || undefined}>
+                <div className="pt-image-link" role="img" aria-label={a.title || undefined}>
                   <span className="pt-media-ratio pt-ratio-16-9">
                     <span
                       className="pt-bg-cover"
@@ -32,7 +32,7 @@ export function AdvertiseOne({ items }: { items: Article[] }) {
                       <Icon name="pictureO" />
                     </span>
                   ) : null}
-                </a>
+                </div>
               </div>
             </article>
           ))}
