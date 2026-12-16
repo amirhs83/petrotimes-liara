@@ -225,6 +225,7 @@
   }
   .pt-advertise-one .pt-bg-cover {
     background-position: center 22% !important;
+    object-position: center 22% !important;
   }
 
   /* ------------------------------------- Advertise (Bottom Showcase Row) --- */

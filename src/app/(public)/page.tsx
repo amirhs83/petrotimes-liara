@@ -1,4 +1,5 @@
 import { getHomepageData } from '@/lib/content';
+import { getOptimizedImageProps, HERO_IMAGE_OPTS } from '@/lib/image-optimizer';
 import { absoluteUrl, siteName, siteNameEn, siteTagline } from '@/lib/site';
 import { homepageGraph } from '@/lib/seo/jsonld';
 import { JsonLd } from '@/components/petro/JsonLd';
@@ -30,9 +31,24 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await getHomepageData();
   const s = data.sections;
+  const heroPreload = getOptimizedImageProps(
+    s.heroMain.imageFull ?? s.heroMain.image ?? null,
+    HERO_IMAGE_OPTS
+  );
 
   return (
     <>
+      {heroPreload.srcSet ? (
+        <link
+          rel="preload"
+          as="image"
+          imageSrcSet={heroPreload.srcSet}
+          imageSizes={heroPreload.sizes}
+          fetchPriority="high"
+        />
+      ) : heroPreload.src ? (
+        <link rel="preload" as="image" href={heroPreload.src} fetchPriority="high" />
+      ) : null}
       {/* SEO — WebPage node + og:image:secure_url for the default OG image */}
       <JsonLd
         graph={homepageGraph({
@@ -69,7 +85,7 @@ export default async function Home() {
                         inline fontWeight is emitted only when weight !== '700',
                         so passing '700' lets the CSS .pt-duo-hero rule own the
                         title instead of a stale inline 900 */}
-                    <HighlightsHero article={s.heroMain} weight="700" kicker />
+                    <HighlightsHero article={s.heroMain} weight="700" kicker priority />
                   </div>
                   <div className="pt-duo-secondary">
                     {s.heroSecondary.map((a) => (

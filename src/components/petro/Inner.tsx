@@ -2,6 +2,8 @@ import type { Article } from '@/lib/content';
 import type { ArchiveItem } from '@/lib/content/queries';
 import { getSidebarArticles } from '@/lib/content/queries';
 import { newsletterBlock } from '@/lib/content/cms';
+import { getOptimizedImageProps, THUMB_IMAGE_OPTS } from '@/lib/image-optimizer';
+import { OptimizedImage } from './OptimizedImage';
 import { SmallPostCard } from './PostCards';
 import { PostMeta, Icon } from './Primitives';
 import { NewsletterWidget } from './NewsletterWidget';
@@ -96,15 +98,25 @@ function rowToArticle(item: ArchiveItem): Article {
 /** Archive list row — the standard small-post card with its category chip. */
 export function ArchiveRow({ item }: { item: ArchiveItem }) {
   const a = rowToArticle(item);
+  const thumbProps = a.image ? getOptimizedImageProps(a.image, THUMB_IMAGE_OPTS) : null;
   return (
     <article className="pt-small-post pt-clamp">
       <div className="pt-media">
         <a href={a.url} className="pt-media-link" title={item.title} aria-label={item.title}>
           <span className="pt-media-ratio pt-ratio-thumb">
-            <span
-              className="pt-bg-cover"
-              style={{ backgroundImage: `url("${a.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-            />
+            {thumbProps ? (
+              <OptimizedImage
+                className="pt-bg-cover"
+                src={thumbProps.src}
+                srcSet={thumbProps.srcSet}
+                sizes={thumbProps.sizes}
+                fallbackSrc={thumbProps.fallbackSrc}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : null}
           </span>
         </a>
       </div>
@@ -121,15 +133,31 @@ export function ArchiveRow({ item }: { item: ArchiveItem }) {
 /** Page-1 hero of an archive — the big image-top card (HighlightsHero recipe). */
 export function ArchiveHero({ item }: { item: ArchiveItem }) {
   const a = rowToArticle(item);
+  const heroProps = a.image
+    ? getOptimizedImageProps(a.image, {
+        widths: [480, 640, 800, 1024],
+        sizes: '(max-width: 767px) 94vw, 790px',
+      })
+    : null;
   return (
     <article className="pt-archive-hero">
       <div className="pt-media">
         <a href={a.url} className="pt-image-link" title={item.title} aria-label={item.title}>
           <span className="pt-media-ratio pt-ratio-16-9">
-            <span
-              className="pt-bg-cover"
-              style={{ backgroundImage: `url("${a.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-            />
+            {heroProps ? (
+              <OptimizedImage
+                className="pt-bg-cover"
+                src={heroProps.src}
+                srcSet={heroProps.srcSet}
+                sizes={heroProps.sizes}
+                fallbackSrc={heroProps.fallbackSrc}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+              />
+            ) : null}
           </span>
         </a>
       </div>

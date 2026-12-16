@@ -17,4 +17,10 @@ if (fs.existsSync(standaloneDir)) {
     fs.cpSync(staticSrc, staticDest, { recursive: true });
     console.log("[standalone] Copied .next/static/ -> .next/standalone/.next/static/");
   }
+  const imgSrc = path.join(root, "node_modules", "@img");
+  const imgDest = path.join(standaloneDir, "node_modules", "@img");
+  if (fs.existsSync(imgSrc)) {
+    fs.cpSync(imgSrc, imgDest, { recursive: true });
+    console.log("[standalone] Synced node_modules/@img -> .next/standalone/node_modules/@img/");
+  }
 }

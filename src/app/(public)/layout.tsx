@@ -54,7 +54,7 @@ export default function PublicLayout({
       {/* Latin UI font + icon font preloads — part of the live chrome */}
       <link rel="preload" href="/assets/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       <link rel="preload" href="/assets/fonts/Barlow-600-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-      <link rel="preload" href="/assets/fonts/ts-icons.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href="/assets/fonts/ts-icons.woff2?v3.2" as="font" type="font/woff2" crossOrigin="anonymous" />
       {children}
     </>
   );

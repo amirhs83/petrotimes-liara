@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Article } from '@/lib/content';
+import { getOptimizedImageProps } from '@/lib/image-optimizer';
+import { OptimizedImage } from './OptimizedImage';
 import { CategoryChip, Icon } from './Primitives';
 
 /**
@@ -66,29 +68,46 @@ export function MagazineSlider({ label, articles }: { label: string; articles: A
           className="pt-magazine-track"
           style={{ transform: `translateX(${shift}%)`, transition: 'transform 0.5s ease' }}
         >
-          {articles.map((a, i) => (
-            <article
-              className="pt-magazine-slide"
-              key={`${a.url}-${i}`}
-              aria-hidden={i < safeIndex || i >= safeIndex + perView}
-              inert={i < safeIndex || i >= safeIndex + perView}
-            >
-              <div className="pt-media">
-                <a href={a.url} className="pt-image-link" title={a.title}>
-                  <span className="pt-media-ratio pt-ratio-3-4">
-                    <span
-                      className="pt-bg-cover"
-                      style={{ backgroundImage: `url("${a.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-                    />
-                  </span>
-                </a>
-                <span className="pt-media-gradient" />
-                <div className="pt-overlay-meta">
-                  <CategoryChip label={label} href="/all-post" />
+          {articles.map((a, i) => {
+            const slideProps = a.image
+              ? getOptimizedImageProps(a.image, {
+                  widths: [480, 640, 800],
+                  sizes: '(max-width: 767px) 92vw, (max-width: 940px) 46vw, 370px',
+                })
+              : null;
+            return (
+              <article
+                className="pt-magazine-slide"
+                key={`${a.url}-${i}`}
+                aria-hidden={i < safeIndex || i >= safeIndex + perView}
+                inert={i < safeIndex || i >= safeIndex + perView}
+              >
+                <div className="pt-media">
+                  <a href={a.url} className="pt-image-link" title={a.title}>
+                    <span className="pt-media-ratio pt-ratio-3-4">
+                      {slideProps ? (
+                        <OptimizedImage
+                          className="pt-bg-cover"
+                          src={slideProps.src}
+                          srcSet={slideProps.srcSet}
+                          sizes={slideProps.sizes}
+                          fallbackSrc={slideProps.fallbackSrc}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
+                    </span>
+                  </a>
+                  <span className="pt-media-gradient" />
+                  <div className="pt-overlay-meta">
+                    <CategoryChip label={label} href="/all-post" />
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
         <button type="button" className="pt-magazine-arrow next" aria-label="Next" onClick={() => go(1)}>
           <Icon name="angleLeft" />

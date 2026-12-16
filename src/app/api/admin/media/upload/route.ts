@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import sharp from "sharp";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAdmin, isErrorResponse } from "@/lib/security";
 import { detectFileType, uploadLimits } from "@/lib/file-validation";
+import { optimizeUploadedImage } from "@/lib/image-upload-optimizer";
 import { uploadToStorage } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -103,24 +103,27 @@ export async function POST(req: Request) {
     );
   }
 
-  // Image dimensions (best effort)
+  // Optimize newly uploaded raster images (max 1600px WebP when smaller)
+  // and extract final dimensions without touching historical S3/DB media.
+  let finalBuffer: Buffer = buffer;
+  let finalMimeType = detected.mimeType;
+  let finalExt = detected.ext;
   let width: number | null = null;
   let height: number | null = null;
   if (detected.kind === "image") {
-    try {
-      const meta = await sharp(buffer).metadata();
-      width = meta.width ?? null;
-      height = meta.height ?? null;
-    } catch {
-      // dimensions are optional metadata
-    }
+    const optimized = await optimizeUploadedImage(buffer, detected);
+    finalBuffer = optimized.buffer;
+    finalMimeType = optimized.mimeType;
+    finalExt = optimized.ext;
+    width = optimized.width;
+    height = optimized.height;
   }
 
-  const key = `${randomUUID()}.${detected.ext}`;
+  const key = `${randomUUID()}.${finalExt}`;
 
   let stored;
   try {
-    stored = await uploadToStorage(key, buffer, detected.mimeType);
+    stored = await uploadToStorage(key, finalBuffer, finalMimeType);
   } catch (e) {
     console.error("Media upload failed:", e);
     return NextResponse.json(
@@ -135,8 +138,8 @@ export async function POST(req: Request) {
       url: stored.url,
       provider: stored.provider,
       kind: detected.kind,
-      mimeType: detected.mimeType,
-      size: buffer.length,
+      mimeType: finalMimeType,
+      size: finalBuffer.length,
       width,
       height,
       alt,

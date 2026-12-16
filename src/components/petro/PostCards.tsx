@@ -1,4 +1,10 @@
 import type { Article } from '@/lib/content';
+import {
+  getOptimizedImageProps,
+  HERO_IMAGE_OPTS,
+  THUMB_IMAGE_OPTS,
+} from '@/lib/image-optimizer';
+import { OptimizedImage } from './OptimizedImage';
 import { EnglishDateLine, Icon, PostMeta } from './Primitives';
 
 /**
@@ -28,15 +34,28 @@ export function SmallPostCard({
   /** show date meta underneath the card title (omitted for TV playlist) */
   showDate?: boolean;
 }) {
+  const thumbProps = article.image
+    ? getOptimizedImageProps(article.image, THUMB_IMAGE_OPTS)
+    : null;
+
   return (
     <article className={`pt-small-post ${size === 's' ? 'pt-t-s' : ''} ${clamp ? 'pt-clamp' : ''}`}>
       <div className="pt-media">
         <a href={article.url} className="pt-media-link" title={article.title} aria-label={article.title}>
           <span className="pt-media-ratio pt-ratio-thumb">
-            <span
-              className="pt-bg-cover"
-              style={{ backgroundImage: `url("${article.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-            />
+            {thumbProps ? (
+              <OptimizedImage
+                className="pt-bg-cover"
+                src={thumbProps.src}
+                srcSet={thumbProps.srcSet}
+                sizes={thumbProps.sizes}
+                fallbackSrc={thumbProps.fallbackSrc}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : null}
           </span>
           {playlist ? (
             <span className="pt-thumb-play">
@@ -70,6 +89,7 @@ export function HighlightsHero({
   titleSize,
   kicker = false,
   englishDate = false,
+  priority = false,
 }: {
   article: Article;
   weight?: string;
@@ -79,17 +99,41 @@ export function HighlightsHero({
    *  title — the desktop duo hero (mobile/tablet FeaturedNews has its own) */
   kicker?: boolean;
   englishDate?: boolean;
+  /** true on homepage desktop duo hero so src/srcSet/sizes match FeaturedNews */
+  priority?: boolean;
 }) {
+  const rawImg = priority
+    ? (article.imageFull ?? article.image ?? null)
+    : (article.image ?? null);
+  const heroProps = rawImg
+    ? getOptimizedImageProps(
+        rawImg,
+        priority
+          ? HERO_IMAGE_OPTS
+          : { widths: [480, 640, 800, 1024], sizes: '(max-width: 767px) 100vw, 790px' }
+      )
+    : null;
+
   return (
     <div className="pt-block-wrap-mb pt-block-mb">
       <article className={`pt-grid-post ${className}`}>
         <div className="pt-media">
           <a href={article.url} className="pt-image-link" title={article.title} aria-label={article.title}>
             <span className="pt-media-ratio pt-ratio-16-9">
-              <span
-                className="pt-bg-cover"
-                style={{ backgroundImage: `url("${article.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-              />
+              {heroProps ? (
+                <OptimizedImage
+                  className="pt-bg-cover"
+                  src={heroProps.src}
+                  srcSet={heroProps.srcSet}
+                  sizes={heroProps.sizes}
+                  fallbackSrc={heroProps.fallbackSrc}
+                  alt=""
+                  aria-hidden="true"
+                  loading={priority ? 'eager' : 'lazy'}
+                  fetchPriority={priority ? 'high' : undefined}
+                  decoding="async"
+                />
+              ) : null}
             </span>
           </a>
         </div>

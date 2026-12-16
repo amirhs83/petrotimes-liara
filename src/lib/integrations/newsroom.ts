@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { db, withDbRetry } from "@/lib/db";
 import { detectFileType, uploadLimits } from "@/lib/file-validation";
+import { optimizeUploadedImage } from "@/lib/image-upload-optimizer";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { sanitizePostBody } from "@/lib/sanitize";
 import { postUrl, siteUrl } from "@/lib/site";
@@ -425,35 +426,15 @@ async function normalizeImageBuffer(buf: Buffer): Promise<{
     throw new Error("فایل تصویر معتبر نیست (فقط jpg/png/webp/gif پشتیبانی می‌شود)");
   }
 
-  if (working.length > maxBytes) {
-    working = await sharp(working)
-      .rotate()
-      .resize({ width: 1600, withoutEnlargement: true })
-      .webp({ quality: 84 })
-      .toBuffer();
-    finalType = detectFileType(working);
-    if (!finalType || finalType.kind !== "image" || working.length > maxBytes) {
-      throw new Error("حجم تصویر پس از فشرده‌سازی همچنان بیش از سقف مجاز است");
-    }
+  const forceConvert = working.length > maxBytes;
+  const optimized = await optimizeUploadedImage(working, finalType, {
+    forceConvert,
+  });
+  if (optimized.buffer.length > maxBytes) {
+    throw new Error("حجم تصویر پس از فشرده‌سازی همچنان بیش از سقف مجاز است");
   }
 
-  let width: number | null = null;
-  let height: number | null = null;
-  try {
-    const meta = await sharp(working).metadata();
-    width = meta.width ?? null;
-    height = meta.height ?? null;
-  } catch {
-    // dimensions are optional metadata
-  }
-
-  return {
-    buffer: working,
-    mimeType: finalType.mimeType,
-    ext: finalType.ext,
-    width,
-    height,
-  };
+  return optimized;
 }
 
 /** Downloads an image from Newsroom/remote URL and saves it as a PetroTimes Media row. */

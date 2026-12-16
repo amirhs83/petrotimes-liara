@@ -1,5 +1,7 @@
 import type { Article } from '@/lib/content';
+import { getOptimizedImageProps } from '@/lib/image-optimizer';
 import { isnaDateLine } from '@/lib/post-format';
+import { OptimizedImage } from './OptimizedImage';
 import { Icon, PersianDate } from './Primitives';
 
 /**
@@ -53,12 +55,23 @@ export function TopNewsMobile({ articles }: { articles: Article[] }) {
                 tabIndex={-1}
               >
                 {a.imageFull ?? a.image ? (
-                  <img
-                    src={a.imageFull ?? a.image ?? ''}
-                    alt={a.title}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  (() => {
+                    const imgProps = getOptimizedImageProps(
+                      a.imageFull ?? a.image,
+                      { widths: [280, 480], sizes: '(max-width: 767px) 30vw, 240px' }
+                    );
+                    return (
+                      <OptimizedImage
+                        src={imgProps.src}
+                        srcSet={imgProps.srcSet}
+                        sizes={imgProps.sizes}
+                        fallbackSrc={imgProps.fallbackSrc}
+                        alt={a.title}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    );
+                  })()
                 ) : null}
               </a>
               <div className="pt-tn-text">

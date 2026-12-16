@@ -8,7 +8,9 @@ import {
   absolutizeMedia,
 } from "@/lib/content/queries";
 import { newsletterBlock } from "@/lib/content";
+import { getOptimizedImageProps, THUMB_IMAGE_OPTS } from "@/lib/image-optimizer";
 import { SidebarWidgets } from "@/components/petro/Inner";
+import { OptimizedImage } from "@/components/petro/OptimizedImage";
 import { ViewCounter } from "@/components/petro/ViewCounter";
 import { PostMeta, PersianDate } from "@/components/petro/Primitives";
 import ShareRow from "@/components/petro/ShareRow";
@@ -91,15 +93,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** related card — the standard small-post card (2-line clamp) */
 function RelatedCard({ article }: { article: Article }) {
+  const thumbProps = article.image
+    ? getOptimizedImageProps(article.image, THUMB_IMAGE_OPTS)
+    : null;
   return (
     <article className="pt-small-post pt-clamp">
       <div className="pt-media">
         <a href={article.url} className="pt-media-link" title={article.title} aria-label={article.title}>
           <span className="pt-media-ratio pt-ratio-thumb">
-            <span
-              className="pt-bg-cover"
-              style={{ backgroundImage: `url("${article.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-            />
+            {thumbProps ? (
+              <OptimizedImage
+                className="pt-bg-cover"
+                src={thumbProps.src}
+                srcSet={thumbProps.srcSet}
+                sizes={thumbProps.sizes}
+                fallbackSrc={thumbProps.fallbackSrc}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : null}
           </span>
         </a>
       </div>
@@ -226,16 +240,29 @@ export default async function NewsPage({ params }: Props) {
               {post.lead ? <p className="pt-article-lead">{post.lead}</p> : null}
 
               {heroImageSrc ? (
-                <figure className="pt-article-figure">
-                  <img
-                    src={heroImageSrc}
-                    alt={heroImage?.alt || post.title}
-                    width={1200}
-                    height={675}
-                    fetchPriority="high"
-                  />
-                  {heroImage?.alt ? <figcaption>{heroImage.alt}</figcaption> : null}
-                </figure>
+                (() => {
+                  const figureProps = getOptimizedImageProps(heroImageSrc, {
+                    widths: [480, 640, 800, 1024, 1280],
+                    sizes: "(max-width: 767px) 94vw, 790px",
+                  });
+                  return (
+                    <figure className="pt-article-figure">
+                      <OptimizedImage
+                        src={figureProps.src}
+                        srcSet={figureProps.srcSet}
+                        sizes={figureProps.sizes}
+                        fallbackSrc={figureProps.fallbackSrc}
+                        alt={heroImage?.alt || post.title}
+                        width={1200}
+                        height={675}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                      />
+                      {heroImage?.alt ? <figcaption>{heroImage.alt}</figcaption> : null}
+                    </figure>
+                  );
+                })()
               ) : null}
 
               {videoEmbed ? (

@@ -71,6 +71,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  serverExternalPackages: ["sharp"],
+  outputFileTracingIncludes: {
+    "/api/img": ["./node_modules/@img/**/*"],
+    "/api/admin/media/upload": ["./node_modules/@img/**/*"],
+    "/api/newsroom-webhook": ["./node_modules/@img/**/*"],
+    "/api/admin/integrations/newsroom": ["./node_modules/@img/**/*"],
+  },
   experimental: {
     // admin video uploads can be up to 100MB (multipart overhead included)
     proxyClientMaxBodySize: "120mb",

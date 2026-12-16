@@ -1,5 +1,7 @@
 import type { Article } from '@/lib/content';
+import { getOptimizedImageProps } from '@/lib/image-optimizer';
 import { isnaDateLine } from '@/lib/post-format';
+import { OptimizedImage } from './OptimizedImage';
 import { Icon, PersianDate } from './Primitives';
 
 /**
@@ -17,25 +19,42 @@ export function AdvertiseOne({ items }: { items: Article[] }) {
     <div className="pt-advertise pt-advertise-one" data-testid="advertise-one">
       <div className="pt-advertise-inner pt-advertise-one-inner">
         <div className="pt-advertise-one-grid">
-          {items.map((a, i) => (
-            <article className="pt-grid-post pt-advertise-one-tile" key={`${a.url}-${i}`}>
-              <div className="pt-media">
-                <div className="pt-image-link" role="img" aria-label={a.title || undefined}>
-                  <span className="pt-media-ratio pt-ratio-16-9">
-                    <span
-                      className="pt-bg-cover"
-                      style={{ backgroundImage: `url("${a.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-                    />
-                  </span>
-                  {a.url.includes('post-format-gallery') ? (
-                    <span className="pt-play-icon pt-gallery-icon" aria-hidden="true">
-                      <Icon name="pictureO" />
+          {items.map((a, i) => {
+            const tileProps = a.image
+              ? getOptimizedImageProps(a.image, {
+                  widths: [480, 640, 800],
+                  sizes: '(max-width: 767px) 92vw, 400px',
+                })
+              : null;
+            return (
+              <article className="pt-grid-post pt-advertise-one-tile" key={`${a.url}-${i}`}>
+                <div className="pt-media">
+                  <div className="pt-image-link" role="img" aria-label={a.title || undefined}>
+                    <span className="pt-media-ratio pt-ratio-16-9">
+                      {tileProps ? (
+                        <OptimizedImage
+                          className="pt-bg-cover"
+                          src={tileProps.src}
+                          srcSet={tileProps.srcSet}
+                          sizes={tileProps.sizes}
+                          fallbackSrc={tileProps.fallbackSrc}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
                     </span>
-                  ) : null}
+                    {a.url.includes('post-format-gallery') ? (
+                      <span className="pt-play-icon pt-gallery-icon" aria-hidden="true">
+                        <Icon name="pictureO" />
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -66,10 +85,27 @@ export function AdvertiseRow({ label, items }: { label: string; items: Article[]
                 <div className="pt-media">
                   <a href={a.url} className="pt-image-link" title={a.title} aria-label={a.title}>
                     <span className="pt-media-ratio pt-ratio-16-9">
-                      <span
-                        className="pt-bg-cover"
-                        style={{ backgroundImage: `url("${a.image ?? ''}")`, position: 'absolute', top: 0, right: 0 } as React.CSSProperties}
-                      />
+                      {a.image ? (
+                        (() => {
+                          const adProps = getOptimizedImageProps(a.image, {
+                            widths: [280, 480, 640],
+                            sizes: '(max-width: 767px) 92vw, 280px',
+                          });
+                          return (
+                            <OptimizedImage
+                              className="pt-bg-cover"
+                              src={adProps.src}
+                              srcSet={adProps.srcSet}
+                              sizes={adProps.sizes}
+                              fallbackSrc={adProps.fallbackSrc}
+                              alt=""
+                              aria-hidden="true"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          );
+                        })()
+                      ) : null}
                     </span>
                   </a>
                 </div>

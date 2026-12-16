@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { Play, Volume2 } from "lucide-react";
+import { getOptimizedSingleUrl } from "@/lib/image-optimizer";
 
 interface ArticleVideoPlayerProps {
   src: string;
@@ -16,6 +17,7 @@ export function ArticleVideoPlayer({
 }: ArticleVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlayingFull, setIsPlayingFull] = useState(false);
+  const optimizedPoster = poster ? getOptimizedSingleUrl(poster, 800) : undefined;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -67,7 +69,7 @@ export function ArticleVideoPlayer({
       <video
         ref={videoRef}
         src={src}
-        poster={poster}
+        poster={optimizedPoster}
         controls={isPlayingFull}
         playsInline
         preload="metadata"

@@ -1,5 +1,7 @@
 import type { Article } from '@/lib/content';
+import { getOptimizedImageProps, HERO_IMAGE_OPTS } from '@/lib/image-optimizer';
 import { isnaDateLine } from '@/lib/post-format';
+import { OptimizedImage } from './OptimizedImage';
 import { PersianDate } from './Primitives';
 
 /**
@@ -25,13 +27,14 @@ import { PersianDate } from './Primitives';
  */
 export function FeaturedNews({ article }: { article: Article }) {
   const dateLine = isnaDateLine(article.dateText) ?? (article.dateText || null);
-  const img = article.imageFull ?? article.image ?? null;
+  const rawImg = article.imageFull ?? article.image ?? null;
+  const imgProps = rawImg ? getOptimizedImageProps(rawImg, HERO_IMAGE_OPTS) : null;
 
   return (
     <article className="pt-featured">
       <div className="pt-featured-grid">
         <div className="pt-featured-media">
-          {img ? (
+          {imgProps ? (
             <a
               href={article.url}
               className="pt-featured-image-link"
@@ -39,8 +42,11 @@ export function FeaturedNews({ article }: { article: Article }) {
               aria-label={article.title}
               tabIndex={-1}
             >
-              <img
-                src={img}
+              <OptimizedImage
+                src={imgProps.src}
+                srcSet={imgProps.srcSet}
+                sizes={imgProps.sizes}
+                fallbackSrc={imgProps.fallbackSrc}
                 alt={article.title}
                 loading="eager"
                 fetchPriority="high"
