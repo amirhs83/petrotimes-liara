@@ -9,7 +9,16 @@ type Ctx = { params: Promise<{ slug: string }> };
 // POST /api/view/[slug] — public view counter (pinged once per page view from the client)
 // Abuse protection: global per-IP cap + one counted view per (IP, slug) per hour.
 export async function POST(req: Request, { params }: Ctx) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  let slug = rawSlug;
+  try {
+    slug = decodeURIComponent(rawSlug);
+  } catch {
+    return NextResponse.json({ ok: false, error: "invalid_slug" }, { status: 400 });
+  }
+  if (!slug || slug.length > 300) {
+    return NextResponse.json({ ok: false, error: "invalid_slug" }, { status: 400 });
+  }
   const ip = getClientIp(req);
 
   const global = rateLimit(`view:${ip}`, 60, 60_000);

@@ -124,6 +124,8 @@ export interface HomepageData {
     social: { label: string; links: SocialLink[] };
     newsletter: NewsletterData;
     advertise: { label: string; items: Article[] };
+    /** Chronologically newest published posts (up to 17) for Latest News section. */
+    latestHeadlines?: Article[];
     footer: FooterData;
     offcanvas: {
       whatsHot: Article[];

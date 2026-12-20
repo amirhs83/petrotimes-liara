@@ -1,4 +1,4 @@
-import { getHomepageData } from '@/lib/content';
+import { getHomepageData, type Article, type HomepageData } from '@/lib/content';
 import { getOptimizedImageProps, HERO_IMAGE_OPTS } from '@/lib/image-optimizer';
 import { absoluteUrl, siteName, siteNameEn, siteTagline } from '@/lib/site';
 import { homepageGraph } from '@/lib/seo/jsonld';
@@ -16,6 +16,7 @@ import { SocialWidget } from '@/components/petro/SocialWidget';
 import { NewsletterWidget } from '@/components/petro/NewsletterWidget';
 import { EnergySection } from '@/components/petro/EnergySection';
 import { AdvertiseRow, AdvertiseOne } from '@/components/petro/AdvertiseRow';
+import { LatestNewsSection } from '@/components/petro/LatestNewsSection';
 import { SiteFooter } from '@/components/petro/SiteFooter';
 
 // Dynamic SSR backed by a 30s in-memory cache + instant admin invalidation
@@ -28,6 +29,22 @@ export const dynamic = "force-dynamic";
  * header 63 → ticker 45 → TOP NEWS (content 788 / sidebar 356) → ENERGY →
  * ADVERTISE (-52px offset) → footer 502 → copyright 41.
  */
+/**
+ * Returns the chronologically newest published headlines (up to 17) for the
+ * bottom Latest News section, deduplicated by URL.
+ */
+function getLatestNewsItems(s: HomepageData["sections"]): Article[] {
+  const source = s.latestHeadlines?.length ? s.latestHeadlines : s.footer.latest;
+  const seen = new Set<string>();
+  const out: Article[] = [];
+  for (const a of source) {
+    if (!a?.url || seen.has(a.url)) continue;
+    seen.add(a.url);
+    out.push(a);
+  }
+  return out;
+}
+
 export default async function Home() {
   const data = await getHomepageData();
   const s = data.sections;
@@ -145,6 +162,9 @@ export default async function Home() {
 
         {/* ============================== ADVERTISE ===================================== */}
         <AdvertiseRow label={s.advertise.label} items={s.advertise.items} />
+
+        {/* ==================== LATEST NEWS (ln- scoped) ================================ */}
+        <LatestNewsSection articles={getLatestNewsItems(s)} />
       </main>
 
       <SiteFooter footer={s.footer} />

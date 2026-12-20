@@ -1,0 +1,152 @@
+/* ============================================================================
+   Latest News — ln- scoped section (surgical copy of the legacy
+   «مهمترین عناوین روز» raster, 393px reference, client-approved).
+
+   Intentional deviations from the reference raster:
+     1) title box text = "Latest News" (English, LTR span)
+     2) header bar background = #000000   (reference was #26AAE6)
+     3) row diamonds        = #000000   (reference was #AD2222)
+     4) the red «جدید» badges AND the quick tabs were REMOVED entirely
+        (client request) — the red title box is the bar's only child and
+        hugs the RIGHT edge exactly like the reference (NOT centered:
+        client reverted that), same measured insets
+
+   Everything else is measured from the reference raster:
+     bar 62px h / 2px radius · title box 33px h / 2px radius · #BE2428 ·
+     rows alternate #FFFFFF / #EAEAEA · headline text #000 16px/1.7
+     → later reduced by client request: font −3px (13px) and row-box
+     height −3px (vertical padding 3px → 1.5px); diamond top margin
+     re-centered for the smaller line (12px → 9px)
+     diamond 7px rotated 45° · row gaps 6-7-8px.
+
+   ISOLATION: every selector lives under .ln-latest-news — nothing
+   outside this section can be affected, and (bar bg / diamonds aside)
+   nothing inside is affected by ambient site CSS beyond the intended
+   font stack (var(--body-font)) and justified text (body convention).
+   No new fonts, no new dependencies, ZERO JS (pure server component).
+   ============================================================================ */
+
+.ln-latest-news {
+  margin: 10px 0 12px;
+}
+
+.ln-latest-news .ln-inner {
+  width: 100%;
+}
+
+/* the shared .pt-section centers its .pt-container via flex
+   (justify-content:center); THIS section deliberately has no .pt-section
+   wrapper, so the same centering is reproduced here with auto inline
+   margins — identical left/right container insets as every other section
+   at ≥768 (a no-op on phones where the container is max-width:none) */
+.ln-latest-news .pt-container {
+  margin-inline: auto;
+}
+
+/* ---- header bar — pure black (allowed change #2; reference #26AAE6) ----
+   the red title box is the bar's ONLY child and hugs the bar's RIGHT edge
+   (RTL start) exactly as the reference raster: right inset 9-10px,
+   top pad 19px, bottom pad 9-10px (measured: TITLE right inset from
+   BAR right = 9px, top pad 19px, bottom pad 9px). NOT centered — the
+   client explicitly reverted the centering. */
+.ln-latest-news .ln-head {
+  display: flex;
+  align-items: flex-start;
+  height: 62px;
+  padding: 19px 10px 10px 0;
+  background: #000000;
+  border-radius: 2px;
+}
+
+/* ---- title box — reference geometry/colors; text becomes "Latest News" ----
+   raster: box 113px for 102px of text → 5.5px side padding */
+.ln-latest-news .ln-title-box {
+  height: 33px;
+  margin: 0;
+  padding: 0 6px;
+  background: #BE2428;
+  border-radius: 2px;
+  color: #ffffff;
+  font-family: var(--body-font);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 33px;
+  white-space: nowrap;
+}
+
+/* English title inside RTL page — isolated LTR run (brief §6) */
+.ln-latest-news .ln-title-text {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ---- list — alternating rows, diamond bullets ---- */
+.ln-latest-news .ln-list {
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.ln-latest-news .ln-row {
+  display: flex;
+  align-items: flex-start;
+  /* client request: the NEWS-row boxes 3px smaller (height) — only the
+     news rows, not the bar/title box; vertical padding 3px → 1.5px */
+  padding: 1.5px 6px 1.5px 8px;
+}
+
+.ln-latest-news .ln-row:nth-child(odd) {
+  background: #FFFFFF;
+}
+
+.ln-latest-news .ln-row:nth-child(even) {
+  background: #EAEAEA;
+}
+
+.ln-latest-news .ln-row-link {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  color: #000000;
+}
+
+/* diamond — pure black (allowed change #3; reference #AD2222)
+   top margin kept centered against the first (smaller) text line:
+   12px − 3px = 9px, consistent with the row's 3px height reduction */
+.ln-latest-news .ln-diamond {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin: 9px 0 0 7px;
+  background: #000000;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+.ln-latest-news .ln-row-text {
+  font-family: var(--body-font);
+  /* raster measured 16px — client requested −3px → 13px (news rows only) */
+  font-size: 13px;
+  line-height: 1.7;
+  color: #000000;
+}
+
+/* ---- ≤350px: only the title-box padding shrinks so the box still fits
+   the site's narrower container without horizontal scroll (brief §8
+   requires no overflow at 320px; geometry above 350 untouched) ---- */
+@media (max-width: 350px) {
+  .ln-latest-news .ln-title-box {
+    padding: 0 4px;
+  }
+}
+
+/* ---- phones (≤767): section insets EXACTLY like the 393px reference
+   raster — bar AND list rows both sit ~10px from the page edges
+   (measured: bar inset L 11 / R 9, rows L 10-11 / R 9 → nominal 10px).
+   The shared .pt-container padding on phones is 19.5px, so it is
+   narrowed to the reference value for THIS section only (scoped under
+   .ln-latest-news — every other section keeps its own padding). */
+@media (max-width: 767px) {
+  .ln-latest-news .pt-container {
+    padding-inline: 10px;
+  }
+}

@@ -59,6 +59,13 @@ export const metadata: Metadata = {
     site: siteTwitterHandle,
     card: "summary_large_image",
   },
+  ...(process.env.GOOGLE_SITE_VERIFICATION?.trim()
+    ? {
+        verification: {
+          google: process.env.GOOGLE_SITE_VERIFICATION.trim(),
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({

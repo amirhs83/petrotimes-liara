@@ -108,18 +108,46 @@ async function getSectionPosts(key: string): Promise<Article[]> {
   }
 }
 
-/** Automatic "most viewed" (footer popular + off-canvas What's Hot). */
+/**
+ * Automatic "most viewed of the day" (footer popular + off-canvas What's Hot).
+ * Prefers the last 24h so old lifetime/seeded view counts never freeze the
+ * widget, expanding to 7 days and then all-time only when fewer than `limit`
+ * recent published posts exist. No DB schema change required.
+ */
 async function getMostViewed(limit = 4): Promise<Article[]> {
   try {
-    const posts = await withDbRetry(() =>
-      db.post.findMany({
-        where: publishedWhere(),
-        orderBy: [{ views: "desc" }, { publishedAt: "desc" }],
-        take: limit,
-        include: postInclude,
-      })
-    );
-    return posts.map(toArticle);
+    const now = new Date();
+    const windows: Array<Date | null> = [
+      new Date(now.getTime() - 24 * 60 * 60 * 1000),
+      new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+      null,
+    ];
+    const picked: any[] = [];
+    const seenIds = new Set<string>();
+
+    for (const since of windows) {
+      const remaining = limit - picked.length;
+      if (remaining <= 0) break;
+      const rows = await withDbRetry(() =>
+        db.post.findMany({
+          where: {
+            status: "PUBLISHED" as const,
+            publishedAt: since ? { gte: since, lte: now } : { lte: now },
+            ...(seenIds.size > 0 ? { id: { notIn: Array.from(seenIds) } } : {}),
+          },
+          orderBy: [{ views: "desc" }, { publishedAt: "desc" }],
+          take: remaining,
+          include: postInclude,
+        })
+      );
+      for (const row of rows) {
+        if (seenIds.has(row.id)) continue;
+        seenIds.add(row.id);
+        picked.push(row);
+      }
+    }
+
+    return picked.map(toArticle);
   } catch (err) {
     console.error("[cms] most-viewed query failed:", err);
     return [];
@@ -218,7 +246,7 @@ export async function buildHomepageData(): Promise<HomepageData> {
       getSectionPosts("advertise1"),
       getSectionPosts("advertise"),
       getMostViewed(4),
-      getLatest(4),
+      getLatest(17),
       getMenu(),
     ]);
 
@@ -244,6 +272,7 @@ export async function buildHomepageData(): Promise<HomepageData> {
       social: { label: "we are social", links: SOCIAL_LINKS },
       newsletter: NEWSLETTER,
       advertise: { label: "advertise", items: advertise.slice(0, 2) },
+      latestHeadlines: latest.slice(0, 17),
       footer: {
         about: FOOTER_ABOUT,
         popularHeading: "بیشترین بازدید روز",
