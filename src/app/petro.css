@@ -1458,6 +1458,7 @@ img.pt-bg-cover {
      hero block is inset — secondary cards / TV / energy keep the 19.5px
      container. Tightened lead→date and featured→TopNews spacing per client mobile pass. */
   .pt-featured { margin-inline: -9.5px; margin-bottom: 14px; }
+  .pt-featured-media img { aspect-ratio: 16 / 9; }
   .pt-featured-meta { margin-top: 9px; }
   .pt-featured-secondary { grid-template-columns: 1fr; gap: 10px; }
 }
