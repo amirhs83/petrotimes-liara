@@ -139,6 +139,13 @@ function CharCount({ value, min, max }: { value: string; min: number; max: numbe
 const inputCls =
   "bg-white border-zinc-300 focus-visible:ring-petro-brand/30 focus-visible:border-petro-brand";
 
+function nowLocalInput(): string {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+}
+
 // ---------- main component ----------
 
 export default function PostForm({
@@ -152,6 +159,7 @@ export default function PostForm({
   const [tab, setTab] = useState<"content" | "seo" | "display">("content");
   const [form, setForm] = useState<PostFormInitial>(initial ?? emptyPostForm);
   const [slugTouched, setSlugTouched] = useState(Boolean(postId));
+  const [publishedAtTouched, setPublishedAtTouched] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [sections, setSections] = useState<SectionInfo[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -184,11 +192,7 @@ export default function PostForm({
   // default publish time = now (once, for new posts)
   useEffect(() => {
     if (!initial && !form.publishedAtLocal) {
-      const d = new Date();
-      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-      set("publishedAtLocal", local);
+      set("publishedAtLocal", nowLocalInput());
     }
      
   }, []);
@@ -197,11 +201,12 @@ export default function PostForm({
     const m = new Map<string, string>();
     for (const s of sections) {
       for (const p of s.placements) {
+        if (postId && p.post.id === postId) continue;
         m.set(`${s.key}:${p.position}`, p.post.title);
       }
     }
     return m;
-  }, [sections]);
+  }, [sections, postId]);
 
   function validate(): boolean {
     const e: Record<string, string> = {};
@@ -578,12 +583,24 @@ export default function PostForm({
             </div>
 
             <div className="bg-white border border-zinc-200 rounded-xl p-5 space-y-4">
-              <Field label="تاریخ و ساعت انتشار" required error={errors.publishedAt}>
+              <Field
+                label="تاریخ و ساعت انتشار"
+                required
+                error={errors.publishedAt}
+                hint={
+                  form.status === "DRAFT"
+                    ? "برای پیش‌نویس، تاریخ و ساعت انتشار هنگام منتشر کردن پست روی زمان انتشار ثبت می‌شود."
+                    : undefined
+                }
+              >
                 <Input
                   type="datetime-local"
                   dir="ltr"
                   value={form.publishedAtLocal}
-                  onChange={(e) => set("publishedAtLocal", e.target.value)}
+                  onChange={(e) => {
+                    setPublishedAtTouched(true);
+                    set("publishedAtLocal", e.target.value);
+                  }}
                   className={`${inputCls} text-left`}
                 />
               </Field>
@@ -599,7 +616,20 @@ export default function PostForm({
                     <button
                       key={v}
                       type="button"
-                      onClick={() => set("status", v)}
+                      onClick={() => {
+                        setForm((f) => {
+                          const next = { ...f, status: v };
+                          if (
+                            v === "PUBLISHED" &&
+                            f.status === "DRAFT" &&
+                            (!postId || initial?.status === "DRAFT") &&
+                            !publishedAtTouched
+                          ) {
+                            next.publishedAtLocal = nowLocalInput();
+                          }
+                          return next;
+                        });
+                      }}
                       className={`flex-1 px-2 py-2 text-xs rounded-lg border transition-colors ${
                         form.status === v
                           ? "bg-petro-brand text-white border-petro-brand font-bold"
@@ -739,7 +769,13 @@ export default function PostForm({
           <p className="text-xs text-zinc-500 mb-4 leading-relaxed">
             برای هر بخش، موقعیت دلخواه را انتخاب کنید. یک پست می‌تواند هم‌زمان
             در چند بخش و حتی چند موقعیت از یک بخش قرار گیرد. اگر موقعیت اشغال
-            باشد، هنگام ذخیره هشدار می‌گیرید و می‌توانید جایگزین کنید.
+            باشد، هنگام انتشار هشدار می‌گیرید و می‌توانید جایگزین کنید.
+            {form.status === "DRAFT" && (
+              <span className="block mt-1 text-amber-700 font-medium">
+                در حالت پیش‌نویس، جایگاه انتخاب‌شده رزرو می‌شود و تا زمان انتشار،
+                پست فعلی آن جایگاه را حذف نمی‌کند.
+              </span>
+            )}
           </p>
           <div className="divide-y divide-zinc-100">
             {sections.map((s) => {
@@ -803,7 +839,7 @@ export default function PostForm({
                           title={occupiedMap.get(`${s.key}:${position}`)}
                         >
                           <AlertTriangle className="w-3 h-3" />
-                          اشغال
+                          {form.status === "DRAFT" ? "رزرو (پس از انتشار)" : "اشغال"}
                         </span>
                       )}
                     </div>

@@ -9,6 +9,8 @@ import {
   resolveSections,
   findConflicts,
   writePlacements,
+  writePendingPlacements,
+  decodePlacementRecord,
 } from "@/lib/placements";
 import { badRequest, validatePostPayload, postDataFromInput } from "@/lib/post-service";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
@@ -67,7 +69,12 @@ export async function GET(req: Request) {
     db.post.count({ where }),
   ]);
 
-  return NextResponse.json({ ok: true, items, total, page, pageSize });
+  const decodedItems = items.map((item) => ({
+    ...item,
+    placements: item.placements.map(decodePlacementRecord),
+  }));
+
+  return NextResponse.json({ ok: true, items: decodedItems, total, page, pageSize });
 }
 
 export async function POST(req: Request) {
@@ -83,12 +90,15 @@ export async function POST(req: Request) {
   if (unknown.length) {
     return badRequest(`بخش نامعتبر: ${unknown.join(", ")}`);
   }
-  const conflicts = await findConflicts(byKey, placements);
-  if (conflicts.length && input.placementsMode === "strict") {
-    return NextResponse.json(
-      { ok: false, error: "placement_conflict", conflicts },
-      { status: 409 }
-    );
+  const isDraft = input.status === "DRAFT";
+  if (!isDraft) {
+    const conflicts = await findConflicts(byKey, placements);
+    if (conflicts.length && input.placementsMode === "strict") {
+      return NextResponse.json(
+        { ok: false, error: "placement_conflict", conflicts },
+        { status: 409 }
+      );
+    }
   }
 
   const slug = await uniqueSlug(
@@ -116,7 +126,11 @@ export async function POST(req: Request) {
         tags: { create: tagIds.map((tagId) => ({ tagId })) },
       },
     });
-    await writePlacements(tx, byKey, created.id, placements);
+    if (isDraft) {
+      await writePendingPlacements(tx, byKey, created.id, placements);
+    } else {
+      await writePlacements(tx, byKey, created.id, placements);
+    }
     return created;
   });
 

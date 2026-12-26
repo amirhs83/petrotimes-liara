@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin, isErrorResponse } from "@/lib/security";
 import { ensureAdvertise1Section } from "@/lib/content/advertise1-section";
+import { PENDING_POSITION_BASE } from "@/lib/placements";
 
 export const runtime = "nodejs";
 
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
     orderBy: { id: "asc" },
     include: {
       placements: {
+        where: { position: { lt: PENDING_POSITION_BASE } },
         orderBy: { position: "asc" },
         include: {
           post: {

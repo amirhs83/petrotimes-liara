@@ -8,6 +8,8 @@ import {
   resolveSections,
   findConflicts,
   writePlacements,
+  writePendingPlacements,
+  decodePlacementRecord,
 } from "@/lib/placements";
 import { badRequest, validatePostPayload, postDataFromInput } from "@/lib/post-service";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
@@ -41,7 +43,13 @@ export async function GET(req: Request, { params }: Ctx) {
       { status: 404 }
     );
   }
-  return NextResponse.json({ ok: true, post });
+  return NextResponse.json({
+    ok: true,
+    post: {
+      ...post,
+      placements: post.placements.map(decodePlacementRecord),
+    },
+  });
 }
 
 export async function PUT(req: Request, { params }: Ctx) {
@@ -49,7 +57,10 @@ export async function PUT(req: Request, { params }: Ctx) {
   if (isErrorResponse(guard)) return guard.response;
 
   const { id } = await params;
-  const existing = await db.post.findUnique({ where: { id }, select: { id: true } });
+  const existing = await db.post.findUnique({
+    where: { id },
+    select: { id: true, status: true, publishedAt: true },
+  });
   if (!existing) {
     return NextResponse.json(
       { ok: false, error: "پست یافت نشد" },
@@ -61,28 +72,43 @@ export async function PUT(req: Request, { params }: Ctx) {
   if (result.response) return result.response;
   const input = result.input;
 
-  const placements = dedupePlacements(input.placements);
+  // When publishing a draft whose submitted timestamp still matches its old
+  // draft timestamp (rounded to the minute by datetime-local), record the
+  // actual publish moment instead of the draft creation time.
+  const submittedPublishedAt = new Date(input.publishedAt);
+  const isPublishingDraftWithStaleTime =
+    existing.status === "DRAFT" &&
+    input.status === "PUBLISHED" &&
+    Math.abs(submittedPublishedAt.getTime() - existing.publishedAt.getTime()) < 60_000;
+  const effectiveInput = isPublishingDraftWithStaleTime
+    ? { ...input, publishedAt: new Date().toISOString() }
+    : input;
+
+  const placements = dedupePlacements(effectiveInput.placements);
   const { byKey, unknown } = await resolveSections(placements);
   if (unknown.length) {
     return badRequest(`بخش نامعتبر: ${unknown.join(", ")}`);
   }
-  const conflicts = await findConflicts(byKey, placements, id);
-  if (conflicts.length && input.placementsMode === "strict") {
-    return NextResponse.json(
-      { ok: false, error: "placement_conflict", conflicts },
-      { status: 409 }
-    );
+  const isDraft = effectiveInput.status === "DRAFT";
+  if (!isDraft) {
+    const conflicts = await findConflicts(byKey, placements, id);
+    if (conflicts.length && effectiveInput.placementsMode === "strict") {
+      return NextResponse.json(
+        { ok: false, error: "placement_conflict", conflicts },
+        { status: 409 }
+      );
+    }
   }
 
   const slug = await uniqueSlug(
-    input.slug?.trim() ? slugify(input.slug) : input.title,
+    effectiveInput.slug?.trim() ? slugify(effectiveInput.slug) : effectiveInput.title,
     id
   );
-  const cleanBody = sanitizePostBody(input.body);
+  const cleanBody = sanitizePostBody(effectiveInput.body);
 
   const post = await db.$transaction(async (tx) => {
     const tagIds: string[] = [];
-    for (const name of input.tags) {
+    for (const name of effectiveInput.tags) {
       const tag = await tx.tag.upsert({
         where: { name },
         update: {},
@@ -94,10 +120,10 @@ export async function PUT(req: Request, { params }: Ctx) {
     const updated = await tx.post.update({
       where: { id },
       data: {
-        ...postDataFromInput(input, slug, cleanBody, true),
+        ...postDataFromInput(effectiveInput, slug, cleanBody, true),
         categories: {
           deleteMany: {},
-          create: input.categories.map((categoryId) => ({ categoryId })),
+          create: effectiveInput.categories.map((categoryId) => ({ categoryId })),
         },
         tags: {
           deleteMany: {},
@@ -105,7 +131,11 @@ export async function PUT(req: Request, { params }: Ctx) {
         },
       },
     });
-    await writePlacements(tx, byKey, id, placements);
+    if (isDraft) {
+      await writePendingPlacements(tx, byKey, id, placements);
+    } else {
+      await writePlacements(tx, byKey, id, placements);
+    }
     return updated;
   });
 

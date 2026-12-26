@@ -30,6 +30,7 @@
  */
 
 import { db, withDbRetry } from "@/lib/db";
+import { PENDING_POSITION_BASE } from "@/lib/placements";
 import { relUrl } from "@/lib/site";
 import { faDateLong, faTime } from "@/lib/post-format";
 import { getSnapshot } from "./snapshot";
@@ -96,7 +97,11 @@ async function getSectionPosts(key: string): Promise<Article[]> {
   try {
     const placements = await withDbRetry(() =>
       db.sectionPlacement.findMany({
-        where: { section: { key }, post: publishedWhere() },
+        where: {
+          section: { key },
+          position: { lt: PENDING_POSITION_BASE },
+          post: publishedWhere(),
+        },
         orderBy: { position: "asc" },
         include: { post: { include: postInclude } },
       })

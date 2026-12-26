@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin, isErrorResponse } from "@/lib/security";
 import { sectionPlacementsSchema } from "@/lib/validators";
+import { PENDING_POSITION_BASE } from "@/lib/placements";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
 
 export const runtime = "nodejs";
@@ -58,7 +59,9 @@ export async function PUT(req: Request, { params }: Ctx) {
   }
 
   await db.$transaction([
-    db.sectionPlacement.deleteMany({ where: { sectionId: section.id } }),
+    db.sectionPlacement.deleteMany({
+      where: { sectionId: section.id, position: { lt: PENDING_POSITION_BASE } },
+    }),
     db.sectionPlacement.createMany({
       data: placements.map((p) => ({
         sectionId: section.id,
@@ -72,6 +75,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     where: { key },
     include: {
       placements: {
+        where: { position: { lt: PENDING_POSITION_BASE } },
         orderBy: { position: "asc" },
         include: {
           post: {

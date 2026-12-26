@@ -5,6 +5,32 @@ import type { z } from "zod";
 
 export type PlacementInput = z.infer<typeof placementInputSchema>;
 
+/**
+ * Draft posts reserve their desired homepage position inside SectionPlacement
+ * without touching active slots (1..99) or needing a DB schema migration:
+ *   pending position = 1000 + desiredPosition * 100 + seq (0..99)
+ * Active placements always satisfy `position < PENDING_POSITION_BASE`.
+ */
+export const PENDING_POSITION_BASE = 1000;
+const PENDING_POSITION_STRIDE = 100;
+
+export function isPendingPosition(position: number): boolean {
+  return position >= PENDING_POSITION_BASE;
+}
+
+export function decodePlacementPosition(position: number): number {
+  if (!isPendingPosition(position)) return position;
+  return Math.floor((position - PENDING_POSITION_BASE) / PENDING_POSITION_STRIDE);
+}
+
+export function decodePlacementRecord<T extends { position: number }>(pl: T) {
+  return {
+    ...pl,
+    position: decodePlacementPosition(pl.position),
+    pending: isPendingPosition(pl.position),
+  };
+}
+
 export interface PlacementConflict {
   sectionKey: string;
   sectionName: string;
@@ -90,4 +116,41 @@ export async function writePlacements(
       position: p.position,
     })),
   });
+}
+
+/**
+ * Saves a DRAFT post's desired placements in the reserved range (>= 1000) so
+ * existing published/active posts in slots 1..99 are never evicted before publish.
+ * Also removes any previously held active placement belonging to this post.
+ */
+export async function writePendingPlacements(
+  tx: Tx,
+  byKey: Map<string, { id: string }>,
+  postId: string,
+  placements: PlacementInput[]
+): Promise<void> {
+  await tx.sectionPlacement.deleteMany({ where: { postId } });
+  if (placements.length === 0) return;
+
+  for (const p of placements) {
+    const sectionId = byKey.get(p.sectionKey)!.id;
+    const rangeStart = PENDING_POSITION_BASE + p.position * PENDING_POSITION_STRIDE;
+    const rangeEnd = rangeStart + PENDING_POSITION_STRIDE;
+    const existing = await tx.sectionPlacement.findMany({
+      where: {
+        sectionId,
+        position: { gte: rangeStart, lt: rangeEnd },
+      },
+      select: { position: true },
+    });
+    const used = new Set(existing.map((r) => r.position));
+    let slot = rangeStart;
+    while (used.has(slot) && slot < rangeEnd) slot += 1;
+    if (slot >= rangeEnd) {
+      throw new Error("تعداد پیش‌نویس‌های رزروشده در این جایگاه به سقف مجاز رسیده است");
+    }
+    await tx.sectionPlacement.create({
+      data: { postId, sectionId, position: slot },
+    });
+  }
 }

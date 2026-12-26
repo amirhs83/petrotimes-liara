@@ -186,10 +186,12 @@ export default function PostsListPage() {
                       {statusMeta[p.status]?.label}
                     </span>
                     <span className="tabular-nums">
-                      {new Date(p.publishedAt).toLocaleString("fa-IR", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
+                      {p.status === "DRAFT"
+                        ? "هنوز منتشر نشده"
+                        : new Date(p.publishedAt).toLocaleString("fa-IR", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })}
                     </span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Eye className="w-3 h-3" />
@@ -197,7 +199,14 @@ export default function PostsListPage() {
                     </span>
                     {p.placements?.length > 0 && (
                       <span className="text-zinc-400">
-                        بخش‌ها: {p.placements.map((pl: any) => `${pl.section.name} ${pl.position}`).join("، ")}
+                        بخش‌ها:{" "}
+                        {p.placements
+                          .map((pl: any) =>
+                            pl.pending
+                              ? `${pl.section.name} ${pl.position} (رزرو)`
+                              : `${pl.section.name} ${pl.position}`
+                          )
+                          .join("، ")}
                       </span>
                     )}
                   </div>

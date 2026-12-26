@@ -4,6 +4,7 @@
 // Only PUBLISHED posts whose publishedAt is in the past are ever returned.
 
 import { db } from "./db";
+import { PENDING_POSITION_BASE } from "./placements";
 import { faDate, faTime, faDuration } from "./post-format";
 
 export interface HomePost {
@@ -60,6 +61,7 @@ export async function getHomeSectionPosts(key: string): Promise<HomePost[]> {
     const placements = await db.sectionPlacement.findMany({
       where: {
         section: { key },
+        position: { lt: PENDING_POSITION_BASE },
         post: publishedWhere(),
       },
       orderBy: { position: "asc" },
